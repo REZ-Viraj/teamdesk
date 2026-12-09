@@ -28,3 +28,6 @@ npm-debug.log*
 # Local database dumps
 *.sqlite
 *.dump
+
+# TypeScript build cache
+*.tsbuildinfo
