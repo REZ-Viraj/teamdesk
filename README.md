@@ -68,4 +68,54 @@ bash issues/create-issues.sh --update    # repo already has the issues: re-sync 
 Create issues on a **fresh repository** so GitHub numbers match the `#NN` references in the docs (issue 01 → `#1`).
 
 ## Team
-- Anagha Vichare - Intern A
+- Anagha Vichare - Intern A## Database (Docker)
+
+### Prerequisites
+
+Make sure Docker Desktop is running.
+
+### Configure environment variables
+
+Copy the example environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Start PostgreSQL
+
+```powershell
+docker compose up -d
+```
+
+### Check database status
+
+```powershell
+docker compose ps
+```
+
+The `teamdesk-db` container should show as healthy.
+
+### View database logs
+
+```powershell
+docker compose logs db
+```
+
+### Stop PostgreSQL
+
+Stop the container without deleting database data:
+
+```powershell
+docker compose down
+```
+
+### Delete database data
+
+To remove the container and its database volume:
+
+```powershell
+docker compose down -v
+```
+
+**Warning:** `docker compose down -v` permanently deletes the PostgreSQL volume and all data stored in it.
