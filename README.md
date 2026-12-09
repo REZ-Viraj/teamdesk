@@ -66,3 +66,6 @@ bash issues/create-issues.sh             # creates labels, milestones and all is
 bash issues/create-issues.sh --update    # repo already has the issues: re-sync labels, titles, bodies, milestones
 ```
 Create issues on a **fresh repository** so GitHub numbers match the `#NN` references in the docs (issue 01 → `#1`).
+
+## Team
+- Anagha Vichare - Intern A
