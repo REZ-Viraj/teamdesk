@@ -1,6 +1,8 @@
+
 # TeamDesk – Intern Full-Stack Training Project
 
 A 2-week (10 working days) simulated product project for two software-development interns.
+
 TeamDesk is a lightweight project & task manager (a tiny Jira/Linear): organizations, projects, tasks, assignees, status/priority, filters, comments.
 
 **This folder contains the plan, not the application.** The interns build `/backend`, `/frontend` and `docker-compose.yml` themselves by working through the GitHub Issues.
@@ -13,6 +15,7 @@ TeamDesk is a lightweight project & task manager (a tiny Jira/Linear): organizat
 | **Mentor** | [docs/12-mentor-explainer-and-intern-briefing.md](docs/12-mentor-explainer-and-intern-briefing.md) (how it works, what to tell the interns, daily routine), then [docs/09-mentor-guide.md](docs/09-mentor-guide.md), then [issues/README.md](issues/README.md) to create the issues on GitHub. |
 
 Prefer reading in the browser? Open **`docs/viewer/index.html`** (self-contained, works offline).
+
 Want to see the finished UI? Open **`docs/prototype/index.html`** — log in as `admin@acme.test` / `Password123`.
 
 ## What's in the box
@@ -39,7 +42,7 @@ Want to see the finished UI? Open **`docs/prototype/index.html`** — log in as 
 
 ## Repository layout the interns will create
 
-```
+```text
 /backend              NestJS + Prisma
 /frontend             Next.js (App Router)
 /docker-compose.yml   PostgreSQL
@@ -54,6 +57,7 @@ Node 18+ is enough (no dependencies):
 node scripts/build-issues.mjs    # validates issue front matter, rewrites issues/README.md, issues.csv, create-issues.sh
 node scripts/build-viewer.mjs    # rebuilds docs/viewer/index.html from the Markdown docs
 ```
+
 The Markdown files are the **source of truth** — never edit the generated HTML/CSV/script by hand.
 
 ## Creating the GitHub issues (mentor)
@@ -65,7 +69,62 @@ bash issues/create-issues.sh --dry-run   # prints what would be created
 bash issues/create-issues.sh             # creates labels, milestones and all issues, in order
 bash issues/create-issues.sh --update    # repo already has the issues: re-sync labels, titles, bodies, milestones
 ```
+
 Create issues on a **fresh repository** so GitHub numbers match the `#NN` references in the docs (issue 01 → `#1`).
 
 ## Team
+
 - Anagha Vichare - Intern A
+- Nawaz Shaikh - Intern B
+
+## Database (Docker)
+
+### Prerequisites
+
+Make sure Docker Desktop is running.
+
+### Configure environment variables
+
+Copy the example environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Start PostgreSQL
+
+```powershell
+docker compose up -d
+```
+
+### Check database status
+
+```powershell
+docker compose ps
+```
+
+The `teamdesk-db` container should show as healthy.
+
+### View database logs
+
+```powershell
+docker compose logs db
+```
+
+### Stop PostgreSQL
+
+Stop the container without deleting database data:
+
+```powershell
+docker compose down
+```
+
+### Delete database data
+
+To remove the container and its database volume:
+
+```powershell
+docker compose down -v
+```
+
+**Warning:** `docker compose down -v` permanently deletes the PostgreSQL volume and all data stored in it.
