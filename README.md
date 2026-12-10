@@ -68,7 +68,9 @@ bash issues/create-issues.sh --update    # repo already has the issues: re-sync 
 Create issues on a **fresh repository** so GitHub numbers match the `#NN` references in the docs (issue 01 → `#1`).
 
 ## Team
-- Anagha Vichare - Intern A## Database (Docker)
+- Anagha Vichare - Intern A
+- Nawaz Shaikh - Intern B
+## Database (Docker)
 
 ### Prerequisites
 
