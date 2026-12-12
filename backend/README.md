@@ -40,6 +40,7 @@ Run these commands from the `backend` directory.
 | `npm run test:cov` | Run tests with coverage |
 | `npm run test:debug` | Run tests in debug mode |
 | `npm run test:e2e` | Run end-to-end tests |
+| `npx prisma db seed` | Insert development seed data |
 
 ## Environment variables
 
@@ -56,6 +57,55 @@ Create `backend/.env` using `backend/.env.example` and configure these values:
 | `COOKIE_NAME` | Yes | Name of the session cookie. |
 
 Keep actual credentials and secrets in your local `.env` file. Never commit that file.
+
+## Seed Data
+
+TeamDesk provides a Prisma seed script to populate the database with development data.
+
+Run the seed command from the `backend` directory:
+
+```powershell
+npx prisma db seed
+```
+
+The seed script creates:
+
+- 5 users
+- 2 organizations
+- 5 organization memberships
+- 5 projects
+- 38 tasks
+- 15 comments
+
+The script uses bcrypt to hash user passwords and can be safely executed multiple times without creating duplicate records.
+
+### Development Test Credentials
+
+All seed users use the following development password:
+
+`Password123`
+
+| Email | Name | Role | Organization |
+|---|---|---|---|
+| `admin@acme.test` | Alice Admin | ADMIN | Acme Corp |
+| `mike@acme.test` | Mike Member | MEMBER | Acme Corp |
+| `sara@acme.test` | Sara Singh | MEMBER | Acme Corp |
+| `dev@acme.test` | Dev Patel | MEMBER | Acme Corp |
+| `bob@globex.test` | Bob Boss | ADMIN | Globex Inc |
+
+**Important:** These credentials are for local development and testing only. Never use them in production.
+
+### Reset the Development Database
+
+To reset the development database, apply all migrations, and run the seed script:
+
+```powershell
+npx prisma migrate reset
+```
+
+**Warning:** This command deletes existing database data. Use it only in a development environment.
+
+Seeding is disabled when `NODE_ENV` is set to `production`.
 
 ## API documentation
 
@@ -75,4 +125,3 @@ A successful response is:
 {
   "status": "ok"
 }
-```
