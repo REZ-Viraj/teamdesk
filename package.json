@@ -1,0 +1,31 @@
+{
+  "name": "teamdesk-project",
+  "version": "1.0.0",
+  "description": "TeamDesk is a lightweight project and task management application inspired by tools like Jira and Linear. Teams can organize projects, create and assign tasks, track status and priority, and collaborate through comments.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/REZ-Viraj/teamdesk.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/REZ-Viraj/teamdesk/issues"
+  },
+  "homepage": "https://github.com/REZ-Viraj/teamdesk#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2"
+  },
+  "private": true
+}

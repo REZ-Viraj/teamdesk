@@ -12,6 +12,7 @@ TeamDesk is a lightweight project and task management application inspired by to
 ## Quick start
 
 The following steps use PowerShell. Run them from the repository root unless stated otherwise.
+**Before the first setup:** Run `npm install` once from the repository root to install shared development tools and activate the Git hooks.
 
 **1. Configure environment files**
 
@@ -72,22 +73,22 @@ teamdesk/
 
 ## Documentation
 
-| Document | Description |
-|---|---|
-| [Project overview](docs/00-overview.md) | Product scope and glossary |
-| [Requirements](docs/01-requirements.md) | User stories and acceptance criteria |
-| [Architecture](docs/02-architecture.md) | Application architecture and conventions |
-| [Database design](docs/03-database-design.md) | Database structure and relationships |
-| [API contract](docs/04-api-contract.md) | REST API endpoints and contracts |
-| [UI/UX design](docs/05-ui-ux-design.md) | Screens, components, and design rules |
-| [Git workflow](docs/06-git-workflow.md) | Branching, commits, and pull requests |
-| [Code quality standards](docs/07-code-quality-standards.md) | Coding rules and Definition of Done |
-| [Schedule](docs/08-schedule.md) | Development schedule |
-| [Mentor guide](docs/09-mentor-guide.md) | Mentor guidance and review process |
-| [Design system and prototype](docs/10-design-system-and-prototype.md) | Design system and interaction reference |
-| [Project management](docs/11-project-management.md) | Issues, labels, milestones, and reviews |
-| [Mentor and intern briefing](docs/12-mentor-explainer-and-intern-briefing.md) | Project workflow and team briefing |
-| [Issues guide](issues/README.md) | Planned issues and project tasks |
+| Document                                                                      | Description                              |
+| ----------------------------------------------------------------------------- | ---------------------------------------- |
+| [Project overview](docs/00-overview.md)                                       | Product scope and glossary               |
+| [Requirements](docs/01-requirements.md)                                       | User stories and acceptance criteria     |
+| [Architecture](docs/02-architecture.md)                                       | Application architecture and conventions |
+| [Database design](docs/03-database-design.md)                                 | Database structure and relationships     |
+| [API contract](docs/04-api-contract.md)                                       | REST API endpoints and contracts         |
+| [UI/UX design](docs/05-ui-ux-design.md)                                       | Screens, components, and design rules    |
+| [Git workflow](docs/06-git-workflow.md)                                       | Branching, commits, and pull requests    |
+| [Code quality standards](docs/07-code-quality-standards.md)                   | Coding rules and Definition of Done      |
+| [Schedule](docs/08-schedule.md)                                               | Development schedule                     |
+| [Mentor guide](docs/09-mentor-guide.md)                                       | Mentor guidance and review process       |
+| [Design system and prototype](docs/10-design-system-and-prototype.md)         | Design system and interaction reference  |
+| [Project management](docs/11-project-management.md)                           | Issues, labels, milestones, and reviews  |
+| [Mentor and intern briefing](docs/12-mentor-explainer-and-intern-briefing.md) | Project workflow and team briefing       |
+| [Issues guide](issues/README.md)                                              | Planned issues and project tasks         |
 
 Additional references:
 
@@ -96,10 +97,10 @@ Additional references:
 
 ## Start here
 
-| You are | Read in this order |
-|---|---|
-| Intern | [Project overview](docs/00-overview.md) → [Git workflow](docs/06-git-workflow.md) → [Schedule](docs/08-schedule.md) → [Project management](docs/11-project-management.md) → [Issues guide](issues/README.md). |
-| Mentor | [Mentor briefing](docs/12-mentor-explainer-and-intern-briefing.md) → [Mentor guide](docs/09-mentor-guide.md) → [Issues guide](issues/README.md). |
+| You are | Read in this order                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intern  | [Project overview](docs/00-overview.md) → [Git workflow](docs/06-git-workflow.md) → [Schedule](docs/08-schedule.md) → [Project management](docs/11-project-management.md) → [Issues guide](issues/README.md). |
+| Mentor  | [Mentor briefing](docs/12-mentor-explainer-and-intern-briefing.md) → [Mentor guide](docs/09-mentor-guide.md) → [Issues guide](issues/README.md).                                                              |
 
 ## Database
 
