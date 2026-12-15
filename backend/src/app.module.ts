@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -6,6 +5,7 @@ import { envValidationSchema } from './config/env.validation';
 import { HealthModule } from './modules/health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { DevUserGuard } from './common/guards/dev-user.guard';
+import { ProjectsModule } from './modules/projects/projects.module';
 
 @Module({
   imports: [
@@ -16,6 +16,7 @@ import { DevUserGuard } from './common/guards/dev-user.guard';
     }),
     PrismaModule,
     HealthModule,
+    ProjectsModule,
   ],
   providers: [
     // DEV ONLY - removed in issue #21
