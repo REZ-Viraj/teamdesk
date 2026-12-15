@@ -1,8 +1,11 @@
+
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { envValidationSchema } from './config/env.validation';
 import { HealthModule } from './modules/health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { DevUserGuard } from './common/guards/dev-user.guard';
 
 @Module({
   imports: [
@@ -13,6 +16,13 @@ import { PrismaModule } from './prisma/prisma.module';
     }),
     PrismaModule,
     HealthModule,
+  ],
+  providers: [
+    // DEV ONLY - removed in issue #21
+    {
+      provide: APP_GUARD,
+      useClass: DevUserGuard,
+    },
   ],
 })
 export class AppModule {}
