@@ -6,6 +6,7 @@ import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { DevUserGuard } from './common/guards/dev-user.guard';
+import { ProjectsModule } from './modules/projects/projects.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { DevUserGuard } from './common/guards/dev-user.guard';
     }),
     PrismaModule,
     HealthModule,
+    ProjectsModule,
     UsersModule,
   ],
   providers: [
