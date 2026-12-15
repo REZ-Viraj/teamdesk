@@ -7,6 +7,7 @@ import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { DevUserGuard } from './common/guards/dev-user.guard';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
     HealthModule,
     ProjectsModule,
     UsersModule,
+    DashboardModule,
   ],
   providers: [
     // DEV ONLY - removed in issue #21
