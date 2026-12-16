@@ -8,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { DevUserGuard } from './common/guards/dev-user.guard';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { TasksModule } from './modules/tasks/tasks.module';
+import { CommentsModule } from './modules/comments/comments.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { TasksModule } from './modules/tasks/tasks.module';
     ProjectsModule,
     UsersModule,
     TasksModule,
+    CommentsModule,
   ],
   providers: [
     // DEV ONLY - removed in issue #21
