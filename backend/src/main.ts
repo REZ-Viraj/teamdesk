@@ -49,6 +49,11 @@ async function bootstrap(): Promise<void> {
       },
       'x-dev-user-id',
     )
+    .addCookieAuth('teamdesk_token', {
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'teamdesk_token',
+    })
     .addSecurityRequirements('x-dev-user-id')
     .build();
 
