@@ -1,3 +1,4 @@
+
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -8,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { DevUserGuard } from './common/guards/dev-user.guard';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { TasksModule } from './modules/tasks/tasks.module';
 
 @Module({
   imports: [
@@ -21,6 +23,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     ProjectsModule,
     UsersModule,
     DashboardModule,
+    TasksModule,
   ],
   providers: [
     // DEV ONLY - removed in issue #21
