@@ -1,19 +1,21 @@
-
+import { jest } from '@jest/globals';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/types/auth-user.type';
 import { DashboardService } from './dashboard.service';
+
+type AsyncMock<T> = jest.Mock<() => Promise<T>>;
 
 describe('DashboardService', () => {
   let service: DashboardService;
 
   let prisma: {
     project: {
-      count: jest.Mock;
+      count: AsyncMock<number>;
     };
     task: {
-      count: jest.Mock;
-      groupBy: jest.Mock;
-      findMany: jest.Mock;
+      count: AsyncMock<number>;
+      groupBy: AsyncMock<{ status: string; _count: { _all: number } }[]>;
+      findMany: AsyncMock<unknown[]>;
     };
   };
 
@@ -28,27 +30,27 @@ describe('DashboardService', () => {
   beforeEach(() => {
     prisma = {
       project: {
-        count: jest.fn().mockResolvedValue(3),
+        count: jest.fn<() => Promise<number>>().mockResolvedValue(3),
       },
       task: {
         count: jest
-          .fn()
+          .fn<() => Promise<number>>()
           .mockResolvedValueOnce(28)
           .mockResolvedValueOnce(23)
           .mockResolvedValueOnce(4),
-        groupBy: jest.fn().mockResolvedValue([
-          { status: 'TODO', _count: { _all: 14 } },
-          { status: 'IN_PROGRESS', _count: { _all: 5 } },
-          { status: 'IN_REVIEW', _count: { _all: 4 } },
-          { status: 'DONE', _count: { _all: 5 } },
-        ]),
-        findMany: jest.fn().mockResolvedValue([]),
+        groupBy: jest
+          .fn<() => Promise<{ status: string; _count: { _all: number } }[]>>()
+          .mockResolvedValue([
+            { status: 'TODO', _count: { _all: 14 } },
+            { status: 'IN_PROGRESS', _count: { _all: 5 } },
+            { status: 'IN_REVIEW', _count: { _all: 4 } },
+            { status: 'DONE', _count: { _all: 5 } },
+          ]),
+        findMany: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
       },
     };
 
-    service = new DashboardService(
-      prisma as unknown as PrismaService,
-    );
+    service = new DashboardService(prisma as unknown as PrismaService);
   });
 
   it('should return dashboard totals and task status counts', async () => {
@@ -114,9 +116,9 @@ describe('DashboardService', () => {
 
   it('should always return all status keys when there are no tasks', async () => {
     prisma.project.count.mockResolvedValue(0);
-    prisma.task.count
-      .mockReset()
-      .mockResolvedValue(0);
+
+    prisma.task.count.mockReset().mockResolvedValue(0);
+
     prisma.task.groupBy.mockResolvedValue([]);
 
     const result = await service.getDashboard(authUser);

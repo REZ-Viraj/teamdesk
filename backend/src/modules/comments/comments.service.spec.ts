@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ProjectStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -6,6 +7,8 @@ import { TasksService } from '../tasks/tasks.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { CommentsService } from './comments.service';
+
+type AsyncMock<T> = jest.Mock<() => Promise<T>>;
 
 describe('CommentsService', () => {
   let service: CommentsService;
@@ -21,7 +24,14 @@ describe('CommentsService', () => {
   const taskId = '750e8400-e29b-41d4-a716-446655440000';
   const commentId = '850e8400-e29b-41d4-a716-446655440000';
 
-  const task = {
+  const task: {
+    id: string;
+    project: {
+      id: string;
+      name: string;
+      status: ProjectStatus;
+    };
+  } = {
     id: taskId,
     project: {
       id: '950e8400-e29b-41d4-a716-446655440000',
@@ -43,33 +53,52 @@ describe('CommentsService', () => {
     },
   };
 
+  type CommentLookup = {
+    id: string;
+    task: {
+      project: {
+        status: ProjectStatus;
+      };
+    };
+  } | null;
+
   let prisma: {
     comment: {
-      findMany: jest.Mock;
-      count: jest.Mock;
-      create: jest.Mock;
-      findFirst: jest.Mock;
-      delete: jest.Mock;
+      findMany: AsyncMock<(typeof comment)[]>;
+      count: AsyncMock<number>;
+      create: AsyncMock<typeof comment>;
+      findFirst: AsyncMock<CommentLookup>;
+      delete: AsyncMock<typeof comment>;
     };
   };
 
   let tasksService: {
-    getTaskOrThrow: jest.Mock;
+    getTaskOrThrow: AsyncMock<typeof task>;
   };
 
   beforeEach(() => {
     prisma = {
       comment: {
-        findMany: jest.fn(),
-        count: jest.fn(),
-        create: jest.fn(),
-        findFirst: jest.fn(),
-        delete: jest.fn(),
+        findMany: jest
+          .fn<() => Promise<(typeof comment)[]>>()
+          .mockResolvedValue([]),
+        count: jest.fn<() => Promise<number>>().mockResolvedValue(0),
+        create: jest
+          .fn<() => Promise<typeof comment>>()
+          .mockResolvedValue(comment),
+        findFirst: jest
+          .fn<() => Promise<CommentLookup>>()
+          .mockResolvedValue(null),
+        delete: jest
+          .fn<() => Promise<typeof comment>>()
+          .mockResolvedValue(comment),
       },
     };
 
     tasksService = {
-      getTaskOrThrow: jest.fn().mockResolvedValue(task),
+      getTaskOrThrow: jest
+        .fn<() => Promise<typeof task>>()
+        .mockResolvedValue(task),
     };
 
     service = new CommentsService(

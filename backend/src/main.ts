@@ -37,24 +37,17 @@ async function bootstrap(): Promise<void> {
   app.use(cookieParser());
 
   // DEV ONLY - removed in issue #21
+  const cookieName = configService.get<string>('COOKIE_NAME', 'teamdesk_token');
+
   const swaggerConfig = new DocumentBuilder()
     .setTitle('TeamDesk API')
     .setDescription('TeamDesk backend API documentation')
     .setVersion('1.0')
-    .addApiKey(
-      {
-        type: 'apiKey',
-        in: 'header',
-        name: 'x-dev-user-id',
-      },
-      'x-dev-user-id',
-    )
-    .addCookieAuth('teamdesk_token', {
+    .addCookieAuth(cookieName, {
       type: 'apiKey',
       in: 'cookie',
-      name: 'teamdesk_token',
+      name: cookieName,
     })
-    .addSecurityRequirements('x-dev-user-id')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
