@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -21,6 +22,7 @@ import {
   ApiParam,
   ApiTags,
   ApiUnprocessableEntityResponse,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/types/auth-user.type';
@@ -29,11 +31,61 @@ import { CreateTaskDto } from './dto/create-task.dto';
 import { TaskDto } from './dto/task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksService } from './tasks.service';
+import { ListTasksQueryDto } from './dto/list-tasks-query.dto';
+import { PaginatedResponse } from '../../common/dto/paginate';
 
 @ApiTags('Tasks')
 @Controller()
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
+
+  @Get('projects/:projectId/tasks')
+  @ApiOperation({
+    summary: 'List tasks in a project with filters and pagination',
+  })
+  @ApiParam({ name: 'projectId', type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'],
+  })
+  @ApiQuery({
+    name: 'priority',
+    required: false,
+    enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'],
+  })
+  @ApiQuery({
+    name: 'assigneeId',
+    required: false,
+    description: 'Assignee UUID or "unassigned"',
+  })
+  @ApiQuery({ name: 'q', required: false, type: String, maxLength: 100 })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: ['createdAt', 'updatedAt', 'dueDate', 'priority'],
+    example: 'updatedAt',
+  })
+  @ApiQuery({
+    name: 'order',
+    required: false,
+    enum: ['asc', 'desc'],
+    example: 'desc',
+  })
+  @ApiOkResponse({ description: 'Paginated list of tasks' })
+  @ApiBadRequestResponse({
+    description: 'Invalid query parameters or project UUID',
+  })
+  @ApiNotFoundResponse({ description: 'Project not found' })
+  listTasks(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query() query: ListTasksQueryDto,
+    @CurrentUser() authUser: AuthUser,
+  ): Promise<PaginatedResponse<TaskDto>> {
+    return this.tasksService.listTasks(projectId, query, authUser);
+  }
 
   @Post('projects/:projectId/tasks')
   @ApiOperation({ summary: 'Create a task in a project' })
