@@ -32,6 +32,8 @@ import { ListProjectsQueryDto } from './dto/list-projects-query.dto';
 import { ProjectDto } from './dto/project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService } from './projects.service';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Role } from '@prisma/client';
 
 @ApiTags('Projects')
 @ApiExtraModels(ProjectDto)
@@ -96,6 +98,8 @@ export class ProjectsController {
   @ApiConflictResponse({
     description: 'A project with this name already exists',
   })
+  @Roles(Role.ADMIN)
+  @Post()
   createProject(
     @CurrentUser() authUser: AuthUser,
     @Body() dto: CreateProjectDto,
@@ -130,6 +134,8 @@ export class ProjectsController {
     description:
       'A project with this name already exists, or the project is archived',
   })
+  @Roles(Role.ADMIN)
+  @Patch(':id')
   updateProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -149,6 +155,8 @@ export class ProjectsController {
   @ApiBadRequestResponse({ description: 'Invalid project UUID' })
   @ApiForbiddenResponse({ description: 'ADMIN role required' })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @Roles(Role.ADMIN)
+  @Post(':id/archive')
   archiveProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -167,6 +175,8 @@ export class ProjectsController {
   @ApiBadRequestResponse({ description: 'Invalid project UUID' })
   @ApiForbiddenResponse({ description: 'ADMIN role required' })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @Roles(Role.ADMIN)
+  @Post(':id/unarchive')
   unarchiveProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
