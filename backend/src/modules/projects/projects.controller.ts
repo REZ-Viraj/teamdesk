@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -13,6 +14,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiExtraModels,
   ApiForbiddenResponse,
@@ -22,9 +24,12 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
+import { Role } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user.type';
 import { PaginatedResponse } from '../../common/dto/paginate';
 import { CreateProjectDto } from './dto/create-project.dto';
@@ -32,10 +37,9 @@ import { ListProjectsQueryDto } from './dto/list-projects-query.dto';
 import { ProjectDto } from './dto/project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService } from './projects.service';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { Role } from '@prisma/client';
 
 @ApiTags('Projects')
+@ApiCookieAuth()
 @ApiExtraModels(ProjectDto)
 @Controller('projects')
 export class ProjectsController {
@@ -78,7 +82,7 @@ export class ProjectsController {
       },
     },
   })
-  @ApiBadRequestResponse({ description: 'Invalid query parameters' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   listProjects(
     @CurrentUser() authUser: AuthUser,
     @Query() query: ListProjectsQueryDto,
@@ -98,8 +102,8 @@ export class ProjectsController {
   @ApiConflictResponse({
     description: 'A project with this name already exists',
   })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @Roles(Role.ADMIN)
-  @Post()
   createProject(
     @CurrentUser() authUser: AuthUser,
     @Body() dto: CreateProjectDto,
@@ -111,8 +115,8 @@ export class ProjectsController {
   @ApiOperation({ summary: 'Get project details' })
   @ApiParam({ name: 'id', description: 'Project UUID' })
   @ApiOkResponse({ type: ProjectDto })
-  @ApiBadRequestResponse({ description: 'Invalid project UUID' })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   getProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -134,8 +138,8 @@ export class ProjectsController {
     description:
       'A project with this name already exists, or the project is archived',
   })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @Roles(Role.ADMIN)
-  @Patch(':id')
   updateProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -152,11 +156,10 @@ export class ProjectsController {
   })
   @ApiParam({ name: 'id', description: 'Project UUID' })
   @ApiOkResponse({ type: ProjectDto, description: 'Archived project' })
-  @ApiBadRequestResponse({ description: 'Invalid project UUID' })
   @ApiForbiddenResponse({ description: 'ADMIN role required' })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @Roles(Role.ADMIN)
-  @Post(':id/archive')
   archiveProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -172,11 +175,10 @@ export class ProjectsController {
   })
   @ApiParam({ name: 'id', description: 'Project UUID' })
   @ApiOkResponse({ type: ProjectDto, description: 'Active project' })
-  @ApiBadRequestResponse({ description: 'Invalid project UUID' })
   @ApiForbiddenResponse({ description: 'ADMIN role required' })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @Roles(Role.ADMIN)
-  @Post(':id/unarchive')
   unarchiveProject(
     @CurrentUser() authUser: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,

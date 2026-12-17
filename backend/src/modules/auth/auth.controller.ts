@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -30,7 +31,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   @Public()
   @Post('register')
@@ -83,10 +84,9 @@ export class AuthController {
     setAuthCookie(response, result.token, this.configService);
     return result.user;
   }
-
-  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Log out and clear the authentication cookie' })
   @ApiResponse({
     status: 204,
@@ -98,6 +98,7 @@ export class AuthController {
       },
     },
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   logout(@Res({ passthrough: true }) response: Response): void {
     clearAuthCookie(response, this.configService);
   }

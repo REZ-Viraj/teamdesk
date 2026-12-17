@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -13,8 +14,10 @@ import {
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiExtraModels,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -22,6 +25,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -33,6 +37,7 @@ import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { CommentsService } from './comments.service';
 
 @ApiTags('Comments')
+@ApiCookieAuth()
 @ApiExtraModels(CommentDto)
 @Controller()
 export class CommentsController {
@@ -66,6 +71,7 @@ export class CommentsController {
   })
   @ApiBadRequestResponse({ description: 'Invalid task UUID or query' })
   @ApiNotFoundResponse({ description: 'Task not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   listComments(
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @CurrentUser() authUser: AuthUser,
@@ -81,6 +87,7 @@ export class CommentsController {
   @ApiBadRequestResponse({ description: 'Invalid task UUID or comment body' })
   @ApiNotFoundResponse({ description: 'Task not found' })
   @ApiConflictResponse({ description: 'Project is archived' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   createComment(
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @CurrentUser() authUser: AuthUser,
@@ -94,9 +101,12 @@ export class CommentsController {
   @ApiOperation({ summary: 'Delete a comment' })
   @ApiParam({ name: 'id', description: 'Comment UUID' })
   @ApiNoContentResponse({ description: 'Comment deleted successfully' })
-  @ApiBadRequestResponse({ description: 'Invalid comment UUID' })
+  @ApiForbiddenResponse({
+    description: 'You do not have permission to delete this comment',
+  })
   @ApiNotFoundResponse({ description: 'Comment not found' })
   @ApiConflictResponse({ description: 'Project is archived' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async deleteComment(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() authUser: AuthUser,
