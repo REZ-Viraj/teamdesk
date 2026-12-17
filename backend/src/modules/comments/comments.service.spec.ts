@@ -1,5 +1,9 @@
+
 import { jest } from '@jest/globals';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ProjectStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/types/auth-user.type';
@@ -55,6 +59,7 @@ describe('CommentsService', () => {
 
   type CommentLookup = {
     id: string;
+    authorId: string;
     task: {
       project: {
         status: ProjectStatus;
@@ -202,6 +207,7 @@ describe('CommentsService', () => {
     it('should delete a comment belonging to the current organization', async () => {
       prisma.comment.findFirst.mockResolvedValue({
         id: commentId,
+        authorId: user.id,
         task: {
           project: {
             status: ProjectStatus.ACTIVE,
@@ -226,6 +232,7 @@ describe('CommentsService', () => {
         },
         select: {
           id: true,
+          authorId: true,
           task: {
             select: {
               project: {
@@ -256,6 +263,7 @@ describe('CommentsService', () => {
     it('should reject deletion when the project is archived', async () => {
       prisma.comment.findFirst.mockResolvedValue({
         id: commentId,
+        authorId: user.id,
         task: {
           project: {
             status: ProjectStatus.ARCHIVED,
