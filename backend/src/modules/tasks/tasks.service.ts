@@ -1,5 +1,7 @@
+
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
@@ -11,6 +13,11 @@ import { ChangeTaskStatusDto } from './dto/change-task-status.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { TaskDto } from './dto/task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import {
+  canEditTask,
+  canChangeTaskStatus,
+  canDeleteTask,
+} from './task-permissions';
 import { mapTaskToDto, TASK_INCLUDE, TaskWithRelations } from './task.mapper';
 import {
   createPaginatedResponse,
@@ -139,15 +146,25 @@ export class TasksService {
 
   async updateTask(
     id: string,
-    organizationId: string,
+    authUser: AuthUser,
     dto: UpdateTaskDto,
   ): Promise<TaskDto> {
-    const existingTask = await this.getTaskOrThrow(id, organizationId);
+    const existingTask = await this.getTaskOrThrow(
+      id,
+      authUser.organizationId,
+    );
+
+    if (!canEditTask(authUser, existingTask)) {
+      throw new ForbiddenException('You can only edit tasks you created');
+    }
 
     this.ensureProjectIsActive(existingTask.project.status);
 
     if (dto.assigneeId) {
-      await this.ensureActiveAssignee(dto.assigneeId, organizationId);
+      await this.ensureActiveAssignee(
+        dto.assigneeId,
+        authUser.organizationId,
+      );
     }
 
     const data: {
@@ -193,10 +210,19 @@ export class TasksService {
 
   async changeTaskStatus(
     id: string,
-    organizationId: string,
+    authUser: AuthUser,
     dto: ChangeTaskStatusDto,
   ): Promise<TaskDto> {
-    const existingTask = await this.getTaskOrThrow(id, organizationId);
+    const existingTask = await this.getTaskOrThrow(
+      id,
+      authUser.organizationId,
+    );
+
+    if (!canChangeTaskStatus(authUser, existingTask)) {
+      throw new ForbiddenException(
+        'You can only change the status of tasks you created or are assigned to',
+      );
+    }
 
     this.ensureProjectIsActive(existingTask.project.status);
 
@@ -211,8 +237,15 @@ export class TasksService {
     return mapTaskToDto(updatedTask);
   }
 
-  async deleteTask(id: string, organizationId: string): Promise<void> {
-    const existingTask = await this.getTaskOrThrow(id, organizationId);
+  async deleteTask(id: string, authUser: AuthUser): Promise<void> {
+    const existingTask = await this.getTaskOrThrow(
+      id,
+      authUser.organizationId,
+    );
+
+    if (!canDeleteTask(authUser, existingTask)) {
+      throw new ForbiddenException('You can only delete tasks you created');
+    }
 
     this.ensureProjectIsActive(existingTask.project.status);
 

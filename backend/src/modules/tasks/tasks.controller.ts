@@ -37,7 +37,7 @@ import { PaginatedResponse } from '../../common/dto/paginate';
 @ApiTags('Tasks')
 @Controller()
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly tasksService: TasksService) { }
 
   @Get('projects/:projectId/tasks')
   @ApiOperation({
@@ -133,7 +133,7 @@ export class TasksController {
     @Body() dto: UpdateTaskDto,
     @CurrentUser() authUser: AuthUser,
   ): Promise<TaskDto> {
-    return this.tasksService.updateTask(id, authUser.organizationId, dto);
+    return this.tasksService.updateTask(id, authUser, dto);
   }
 
   @Patch('tasks/:id/status')
@@ -148,7 +148,7 @@ export class TasksController {
     @Body() dto: ChangeTaskStatusDto,
     @CurrentUser() authUser: AuthUser,
   ): Promise<TaskDto> {
-    return this.tasksService.changeTaskStatus(id, authUser.organizationId, dto);
+    return this.tasksService.changeTaskStatus(id, authUser, dto);
   }
 
   @Delete('tasks/:id')
@@ -163,6 +163,6 @@ export class TasksController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() authUser: AuthUser,
   ): Promise<void> {
-    await this.tasksService.deleteTask(id, authUser.organizationId);
+    await this.tasksService.deleteTask(id, authUser);
   }
 }

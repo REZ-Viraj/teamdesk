@@ -1,5 +1,7 @@
+
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,6 +14,7 @@ import {
 } from '../../common/dto/paginate';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TasksService } from '../tasks/tasks.service';
+import { canDeleteComment } from '../tasks/task-permissions';
 import { CommentDto } from './dto/comment.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
@@ -93,6 +96,7 @@ export class CommentsService {
       },
       select: {
         id: true,
+        authorId: true,
         task: {
           select: {
             project: {
@@ -109,10 +113,12 @@ export class CommentsService {
       throw new NotFoundException('Comment not found');
     }
 
+    if (!canDeleteComment(authUser, comment)) {
+      throw new ForbiddenException('You can only delete your own comments');
+    }
+
     this.ensureProjectIsActive(comment.task.project.status);
 
-    // Any organization member can delete comments for now.
-    // Author/admin deletion rules will be added in issue #24.
     await this.prisma.comment.delete({
       where: { id: comment.id },
     });
