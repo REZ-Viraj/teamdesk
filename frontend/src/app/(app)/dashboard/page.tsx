@@ -1,7 +1,17 @@
+
+import PageHeader from '@/components/layout/PageHeader';
+
 export default function DashboardPage() {
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-    </main>
+    <div>
+      <PageHeader
+        title="Dashboard"
+        description="Welcome to your TeamDesk workspace."
+      />
+
+      <p className="text-sm text-gray-500">
+        Your dashboard overview will appear here.
+      </p>
+    </div>
   );
 }
