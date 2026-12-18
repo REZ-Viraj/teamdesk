@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -14,15 +15,18 @@ import {
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiTags,
-  ApiUnprocessableEntityResponse,
   ApiQuery,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/types/auth-user.type';
@@ -35,9 +39,10 @@ import { ListTasksQueryDto } from './dto/list-tasks-query.dto';
 import { PaginatedResponse } from '../../common/dto/paginate';
 
 @ApiTags('Tasks')
+@ApiCookieAuth()
 @Controller()
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) { }
+  constructor(private readonly tasksService: TasksService) {}
 
   @Get('projects/:projectId/tasks')
   @ApiOperation({
@@ -79,6 +84,7 @@ export class TasksController {
     description: 'Invalid query parameters or project UUID',
   })
   @ApiNotFoundResponse({ description: 'Project not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   listTasks(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Query() query: ListTasksQueryDto,
@@ -97,6 +103,7 @@ export class TasksController {
   @ApiUnprocessableEntityResponse({
     description: 'Assignee must be an active member of your organization',
   })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   createTask(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Body() dto: CreateTaskDto,
@@ -109,8 +116,8 @@ export class TasksController {
   @ApiOperation({ summary: 'Get a task by ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: TaskDto })
-  @ApiBadRequestResponse({ description: 'Invalid task UUID' })
   @ApiNotFoundResponse({ description: 'Task not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   getTask(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() authUser: AuthUser,
@@ -123,11 +130,15 @@ export class TasksController {
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: TaskDto })
   @ApiBadRequestResponse({ description: 'Invalid request or UUID' })
+  @ApiForbiddenResponse({
+    description: 'You do not have permission to update this task',
+  })
   @ApiNotFoundResponse({ description: 'Task not found' })
   @ApiConflictResponse({ description: 'Project is archived' })
   @ApiUnprocessableEntityResponse({
     description: 'Assignee must be an active member of your organization',
   })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   updateTask(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateTaskDto,
@@ -141,8 +152,12 @@ export class TasksController {
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: TaskDto })
   @ApiBadRequestResponse({ description: 'Invalid request or UUID' })
+  @ApiForbiddenResponse({
+    description: 'You do not have permission to change this task status',
+  })
   @ApiNotFoundResponse({ description: 'Task not found' })
   @ApiConflictResponse({ description: 'Project is archived' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   changeTaskStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeTaskStatusDto,
@@ -156,9 +171,12 @@ export class TasksController {
   @ApiOperation({ summary: 'Delete a task' })
   @ApiParam({ name: 'id', type: String })
   @ApiNoContentResponse({ description: 'Task deleted successfully' })
-  @ApiBadRequestResponse({ description: 'Invalid task UUID' })
+  @ApiForbiddenResponse({
+    description: 'You do not have permission to delete this task',
+  })
   @ApiNotFoundResponse({ description: 'Task not found' })
   @ApiConflictResponse({ description: 'Project is archived' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async deleteTask(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() authUser: AuthUser,

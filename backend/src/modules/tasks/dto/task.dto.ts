@@ -1,4 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { ApiProperty } from '@nestjs/swagger';
 import { TaskPriority, TaskStatus } from '@prisma/client';
 
 export class TaskUserDto {
@@ -24,7 +25,7 @@ export class TaskDto {
   @ApiProperty()
   title!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 
   @ApiProperty({ enum: TaskStatus })
@@ -33,14 +34,15 @@ export class TaskDto {
   @ApiProperty({ enum: TaskPriority })
   priority!: TaskPriority;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: '2026-12-31',
     nullable: true,
+    type: String,
     description: 'Due date in YYYY-MM-DD format',
   })
   dueDate!: string | null;
 
-  @ApiPropertyOptional({ type: TaskUserDto, nullable: true })
+  @ApiProperty({ type: TaskUserDto, nullable: true })
   assignee!: TaskUserDto | null;
 
   @ApiProperty({ type: TaskUserDto })

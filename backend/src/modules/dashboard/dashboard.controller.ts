@@ -1,9 +1,11 @@
 
 import { Controller, Get } from '@nestjs/common';
 import {
+  ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -13,6 +15,7 @@ import { DashboardService } from './dashboard.service';
 import { DashboardResponseDto } from './dto/dashboard-response.dto';
 
 @ApiTags('Dashboard')
+@ApiCookieAuth()
 @Controller('dashboard')
 export class DashboardController {
   constructor(
@@ -26,6 +29,7 @@ export class DashboardController {
     description: 'Dashboard summary',
     type: DashboardResponseDto,
   })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   getDashboard(
     @CurrentUser() user: AuthUser,
   ): Promise<DashboardResponseDto> {
