@@ -1,9 +1,11 @@
+
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { usePathname, useRouter } from 'next/navigation';
+
 import { Toaster } from '@/components/ui/sonner';
 import { makeQueryClient } from '@/lib/query-client';
 import { setUnauthorizedHandler } from '@/lib/api-client';
@@ -12,14 +14,25 @@ function UnauthorizedHandler() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
+  const isRedirecting = useRef(false);
+
+  useEffect(() => {
+    isRedirecting.current = false;
+  }, [pathname]);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      if (isRedirecting.current) {
+        return;
+      }
+
+      isRedirecting.current = true;
       queryClient.clear();
 
-      if (pathname !== '/login' && pathname !== '/register') {
-        router.replace('/login');
-      }
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      const loginUrl = `/login?redirect=${encodeURIComponent(currentPath)}`;
+
+      router.replace(loginUrl);
     });
 
     return () => {
