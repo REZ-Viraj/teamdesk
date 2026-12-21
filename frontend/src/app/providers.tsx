@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { usePathname, useRouter } from 'next/navigation';
@@ -48,7 +48,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <UnauthorizedHandler />
+      <Suspense fallback={null}>
+        <UnauthorizedHandler />
+      </Suspense>
       {children}
       <Toaster />
       {process.env.NODE_ENV === 'development' && (

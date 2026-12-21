@@ -23,9 +23,10 @@ export function SearchInput({
   const debouncedValue = useDebounce(inputValue, 300);
 
   useEffect(() => {
-    onChange(debouncedValue);
-  }, [debouncedValue, onChange]);
-
+    if (debouncedValue !== value) {
+      onChange(debouncedValue);
+    }
+  }, [debouncedValue, value, onChange]);
   return (
     <div className="w-full">
       <label className="sr-only">

@@ -1,0 +1,92 @@
+'use client';
+
+import Link from 'next/link';
+import { DataTable } from '@/components/shared/DataTable';
+import type { DataTableColumn } from '@/components/shared/DataTable';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { PriorityBadge } from '@/components/shared/PriorityBadge';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { formatDate, formatRelativeTime } from '@/lib/format';
+import type { Task } from '../types';
+
+interface TaskTableProps {
+  tasks: Task[];
+  isLoading: boolean;
+  isFetching: boolean;
+  hasFilters: boolean;
+}
+
+const columns: DataTableColumn<Task>[] = [
+  {
+    id: 'title',
+    header: 'Title',
+    cell: (task) => (
+      <Link
+        href={`/tasks/${task.id}`}
+        className="font-medium text-primary hover:underline"
+      >
+        {task.title}
+      </Link>
+    ),
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: (task) => <StatusBadge status={task.status} />,
+  },
+  {
+    id: 'priority',
+    header: 'Priority',
+    cell: (task) => <PriorityBadge priority={task.priority} />,
+  },
+  {
+    id: 'assignee',
+    header: 'Assignee',
+    cell: (task) => task.assignee?.fullName ?? '�',
+  },
+  {
+    id: 'dueDate',
+    header: 'Due date',
+    cell: (task) => formatDate(task.dueDate),
+  },
+  {
+    id: 'updatedAt',
+    header: 'Updated',
+    cell: (task) => (
+      <time
+        dateTime={task.updatedAt}
+        title={new Date(task.updatedAt).toLocaleString()}
+        className="text-sm text-muted-foreground"
+      >
+        {formatRelativeTime(task.updatedAt)}
+      </time>
+    ),
+  },
+];
+
+export function TaskTable({
+  tasks,
+  isLoading,
+  isFetching,
+  hasFilters,
+}: TaskTableProps) {
+  return (
+    <DataTable
+      columns={columns}
+      data={tasks}
+      getRowId={(task) => task.id}
+      isLoading={isLoading}
+      isFetching={isFetching}
+      emptyState={
+        <EmptyState
+         title={hasFilters ? 'No tasks match your filters' : 'No tasks yet'}
+          description={
+            hasFilters
+              ? 'Try changing or clearing your filters.'
+              : 'Tasks for this project will appear here.'
+          }
+        />
+      }
+    />
+  );
+}
