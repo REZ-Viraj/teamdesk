@@ -1,15 +1,34 @@
 'use client';
 
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+
 import { useProject } from '@/features/projects/use-project';
 import { ProjectHeader } from '@/features/projects/components/ProjectHeader';
 import { TaskFilters } from '@/features/tasks/components/TaskFilters';
 import { TaskTable } from '@/features/tasks/components/TaskTable';
 import { useTasks } from '@/features/tasks/hooks';
 import { useTaskUrlFilters } from '@/features/tasks/hooks/use-task-url-filters';
+
+import { useCurrentUser } from '@/features/auth/hooks';
+import {
+  useCreateTask,
+  useUpdateTask,
+  useDeleteTask,
+} from '@/features/tasks/use-task-mutations';
+import { TaskFormDialog } from '@/features/tasks/components/TaskFormDialog';
+
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Pagination } from '@/components/shared/Pagination';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { EmptyState } from '@/components/shared/EmptyState';
+
 import { ApiError } from '@/lib/api-client';
+import { notifyError, notifySuccess } from '@/lib/notify';
+
+import type { Task } from '@/features/tasks/types';
+import type { TaskFormValues } from '@/features/tasks/schemas';
 
 interface ProjectDetailsContentProps {
   projectId: string;
@@ -23,6 +42,15 @@ export function ProjectDetailsContent({
 
   const projectQuery = useProject(projectId);
   const tasksQuery = useTasks(projectId, filters);
+  const currentUserQuery = useCurrentUser();
+
+  const createMutation = useCreateTask(projectId);
+  const updateMutation = useUpdateTask(projectId);
+  const deleteMutation = useDeleteTask(projectId);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deletingTask, setDeletingTask] = useState<Task | null>(null);
 
   if (projectQuery.isLoading) {
     return (
@@ -35,7 +63,10 @@ export function ProjectDetailsContent({
   }
 
   if (projectQuery.isError) {
-    if (projectQuery.error instanceof ApiError && projectQuery.error.status === 404) {
+    if (
+      projectQuery.error instanceof ApiError &&
+      projectQuery.error.status === 404
+    ) {
       return (
         <EmptyState
           title="Project not found"
@@ -58,16 +89,84 @@ export function ProjectDetailsContent({
     return null;
   }
 
+  const isArchived = project.status === 'ARCHIVED';
+
+  const handleOpenCreate = () => {
+    setEditingTask(null);
+    setFormOpen(true);
+  };
+
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+    setFormOpen(true);
+  };
+
+  const handleFormOpenChange = (open: boolean) => {
+    setFormOpen(open);
+
+    if (!open) {
+      setEditingTask(null);
+    }
+  };
+
+  const handleTaskSubmit = async (values: TaskFormValues) => {
+    const payload = {
+      title: values.title.trim(),
+      description: values.description?.trim() || null,
+      priority: values.priority,
+      dueDate: values.dueDate || null,
+      assigneeId: values.assigneeId || null,
+    };
+
+    if (editingTask) {
+      await updateMutation.mutateAsync({
+        taskId: editingTask.id,
+        data: payload,
+      });
+
+      notifySuccess('Task updated');
+      return;
+    }
+
+    await createMutation.mutateAsync(payload);
+    notifySuccess('Task created');
+  };
+
+  const handleDelete = async () => {
+    if (!deletingTask) {
+      return;
+    }
+
+    try {
+      await deleteMutation.mutateAsync(deletingTask.id);
+      notifySuccess('Task deleted');
+      setDeletingTask(null);
+    } catch (error) {
+      notifyError(error);
+    }
+  };
+
+  const isFormPending = createMutation.isPending || updateMutation.isPending;
+
   return (
     <div className="space-y-6">
       <ProjectHeader project={project} />
 
       <section aria-label="Project tasks" className="space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold">Tasks</h2>
-          <p className="text-sm text-muted-foreground">
-            View and filter tasks belonging to this project.
-          </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Tasks</h2>
+            <p className="text-sm text-muted-foreground">
+              View and filter tasks belonging to this project.
+            </p>
+          </div>
+
+          {!isArchived && (
+            <Button onClick={handleOpenCreate}>
+              <Plus className="size-4" />
+              New task
+            </Button>
+          )}
         </div>
 
         <TaskFilters
@@ -91,8 +190,12 @@ export function ProjectDetailsContent({
                 filters.q ||
                 filters.status ||
                 filters.priority ||
-                filters.assigneeId
+                filters.assigneeId,
               )}
+              user={currentUserQuery.data ?? null}
+              isArchived={isArchived}
+              onEdit={handleEdit}
+              onDelete={setDeletingTask}
             />
 
             {!tasksQuery.isLoading && (
@@ -106,6 +209,34 @@ export function ProjectDetailsContent({
           </>
         )}
       </section>
+
+      {!isArchived && (
+        <>
+          <TaskFormDialog
+            open={formOpen}
+            onOpenChange={handleFormOpenChange}
+            mode={editingTask ? 'edit' : 'create'}
+            task={editingTask}
+            isPending={isFormPending}
+            onSubmit={handleTaskSubmit}
+          />
+
+          <ConfirmDialog
+            open={deletingTask !== null}
+            onOpenChange={(open) => {
+              if (!open && !deleteMutation.isPending) {
+                setDeletingTask(null);
+              }
+            }}
+            title="Delete task?"
+            description={`Are you sure you want to delete "${deletingTask?.title}"? This action cannot be undone.`}
+            confirmLabel="Delete task"
+            destructive
+            isPending={deleteMutation.isPending}
+            onConfirm={handleDelete}
+          />
+        </>
+      )}
     </div>
   );
 }
