@@ -23,6 +23,7 @@ import {
   useUpdateTask,
   useDeleteTask,
 } from '@/features/tasks/use-task-mutations';
+import { CommentsSection } from '@/features/comments/components/CommentsSection';
 
 import { TaskFormDialog } from './TaskFormDialog';
 import { TaskDetailsPanel } from './TaskDetailsPanel';
@@ -180,12 +181,10 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
             </p>
           </div>
 
-          <section className="border-t pt-5">
-            <h2 className="mb-2 text-lg font-semibold">Comments</h2>
-            <p className="text-sm text-muted-foreground">
-              Comments will be available soon.
-            </p>
-          </section>
+          <CommentsSection
+            taskId={task.id}
+            projectId={task.project.id}
+          />
         </section>
 
         <div className="order-1 lg:order-2">
