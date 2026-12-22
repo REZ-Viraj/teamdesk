@@ -36,3 +36,4 @@ export interface UpdateProjectInput {
   name?: string;
   description?: string | null;
 }
+export type Project = ProjectDto;
