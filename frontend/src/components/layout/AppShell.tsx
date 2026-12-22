@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
 import Header from './Header';
 import Sidebar from './Sidebar';
@@ -17,7 +16,9 @@ export default function AppShell({ children }: AppShellProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r bg-white lg:block">
-        <Sidebar />
+        <Suspense fallback={null}>
+          <Sidebar />
+        </Suspense>
       </aside>
 
       <div className="min-w-0 lg:pl-60">
@@ -28,10 +29,12 @@ export default function AppShell({ children }: AppShellProps) {
         </main>
       </div>
 
-      <MobileNav
-        open={mobileNavOpen}
-        onOpenChange={setMobileNavOpen}
-      />
+      <Suspense fallback={null}>
+        <MobileNav
+          open={mobileNavOpen}
+          onOpenChange={setMobileNavOpen}
+        />
+      </Suspense>
     </div>
   );
 }
