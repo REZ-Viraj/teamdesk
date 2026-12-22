@@ -15,3 +15,7 @@ export type UserFilters = {
   page?: number;
   limit?: number;
 };
+
+export type UserDetail = User & {
+  openTaskCount: number;
+};

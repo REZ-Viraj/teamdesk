@@ -1,17 +1,16 @@
+import { UsersPage } from '@/components/UsersPage';
+import { Suspense } from 'react';
 
-import PageHeader from '@/components/layout/PageHeader';
-
-export default function UsersPage() {
+export default function UsersRoute() {
   return (
-    <div>
-      <PageHeader
-        title="Members"
-        description="View and manage your organization members."
-      />
-
-      <p className="text-sm text-gray-500">
-        Your organization members will appear here.
-      </p>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-muted-foreground">
+          Loading members...
+        </div>
+      }
+    >
+      <UsersPage />
+    </Suspense>
   );
 }
