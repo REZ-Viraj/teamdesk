@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react';
 import {
   Table,
@@ -44,7 +43,7 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        'w-full overflow-x-auto rounded-md border',
+        'min-w-0 max-w-full overflow-x-auto rounded-md border',
         isFetching && 'opacity-50 transition-opacity',
       )}
       aria-busy={isFetching}
@@ -53,10 +52,7 @@ export function DataTable<T>({
         <TableHeader>
           <TableRow>
             {columns.map((column) => (
-              <TableHead
-                key={column.id}
-                className={column.className}
-              >
+              <TableHead key={column.id} className={column.className}>
                 {column.header}
               </TableHead>
             ))}
@@ -66,10 +62,7 @@ export function DataTable<T>({
         <TableBody>
           {data.length === 0 ? (
             <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="h-24 text-center"
-              >
+              <TableCell colSpan={columns.length} className="h-24 text-center">
                 {emptyState ?? 'No results found.'}
               </TableCell>
             </TableRow>
@@ -88,15 +81,10 @@ export function DataTable<T>({
                     : undefined
                 }
                 tabIndex={onRowClick ? 0 : undefined}
-                className={cn(
-                  onRowClick && 'cursor-pointer',
-                )}
+                className={cn(onRowClick && 'cursor-pointer')}
               >
                 {columns.map((column) => (
-                  <TableCell
-                    key={column.id}
-                    className={column.className}
-                  >
+                  <TableCell key={column.id} className={column.className}>
                     {column.cell(row)}
                   </TableCell>
                 ))}
