@@ -1,12 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+
 import { DataTable } from '@/components/shared/DataTable';
 import type { DataTableColumn } from '@/components/shared/DataTable';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { formatDate, formatRelativeTime } from '@/lib/format';
+
+import { TaskRowActions } from './TaskRowActions';
+import type { CurrentUser } from '@/features/auth/types';
 import type { Task } from '../types';
 
 interface TaskTableProps {
@@ -14,62 +18,84 @@ interface TaskTableProps {
   isLoading: boolean;
   isFetching: boolean;
   hasFilters: boolean;
+  user: CurrentUser | null;
+  isArchived: boolean;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
-
-const columns: DataTableColumn<Task>[] = [
-  {
-    id: 'title',
-    header: 'Title',
-    cell: (task) => (
-      <Link
-        href={`/tasks/${task.id}`}
-        className="font-medium text-primary hover:underline"
-      >
-        {task.title}
-      </Link>
-    ),
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (task) => <StatusBadge status={task.status} />,
-  },
-  {
-    id: 'priority',
-    header: 'Priority',
-    cell: (task) => <PriorityBadge priority={task.priority} />,
-  },
-  {
-    id: 'assignee',
-    header: 'Assignee',
-    cell: (task) => task.assignee?.fullName ?? '�',
-  },
-  {
-    id: 'dueDate',
-    header: 'Due date',
-    cell: (task) => formatDate(task.dueDate),
-  },
-  {
-    id: 'updatedAt',
-    header: 'Updated',
-    cell: (task) => (
-      <time
-        dateTime={task.updatedAt}
-        title={new Date(task.updatedAt).toLocaleString()}
-        className="text-sm text-muted-foreground"
-      >
-        {formatRelativeTime(task.updatedAt)}
-      </time>
-    ),
-  },
-];
 
 export function TaskTable({
   tasks,
   isLoading,
   isFetching,
   hasFilters,
+  user,
+  isArchived,
+  onEdit,
+  onDelete,
 }: TaskTableProps) {
+  const columns: DataTableColumn<Task>[] = [
+    {
+      id: 'title',
+      header: 'Title',
+      cell: (task) => (
+        <Link
+          href={`/tasks/${task.id}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {task.title}
+        </Link>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (task) => <StatusBadge status={task.status} />,
+    },
+    {
+      id: 'priority',
+      header: 'Priority',
+      cell: (task) => <PriorityBadge priority={task.priority} />,
+    },
+    {
+      id: 'assignee',
+      header: 'Assignee',
+      cell: (task) => task.assignee?.fullName ?? '—',
+    },
+    {
+      id: 'dueDate',
+      header: 'Due date',
+      cell: (task) => formatDate(task.dueDate),
+    },
+    {
+      id: 'updatedAt',
+      header: 'Updated',
+      cell: (task) => (
+        <time
+          dateTime={task.updatedAt}
+          title={new Date(task.updatedAt).toLocaleString()}
+          className="text-sm text-muted-foreground"
+        >
+          {formatRelativeTime(task.updatedAt)}
+        </time>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      className: 'w-16 text-right',
+      cell: (task) => (
+        <TaskRowActions
+          task={task}
+          user={user}
+          isArchived={isArchived}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ),
+    },
+  ];
+
   return (
     <DataTable
       columns={columns}
@@ -79,7 +105,7 @@ export function TaskTable({
       isFetching={isFetching}
       emptyState={
         <EmptyState
-         title={hasFilters ? 'No tasks match your filters' : 'No tasks yet'}
+          title={hasFilters ? 'No tasks match your filters' : 'No tasks yet'}
           description={
             hasFilters
               ? 'Try changing or clearing your filters.'
