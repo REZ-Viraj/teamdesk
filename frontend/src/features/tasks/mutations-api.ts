@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api-client';
 import type { Task } from './types';
 import type { TaskFormValues } from './schemas';
+import type { TaskStatus } from '@/lib/domain-types';
 
 export type TaskMutationInput = {
   title: string;
@@ -26,4 +27,11 @@ export function updateTask(
 
 export function deleteTask(taskId: string): Promise<void> {
   return apiClient.delete(`/tasks/${taskId}`);
+}
+
+export function changeTaskStatus(
+  taskId: string,
+  status: TaskStatus,
+): Promise<Task> {
+  return apiClient.patch(`/tasks/${taskId}/status`, { status });
 }
