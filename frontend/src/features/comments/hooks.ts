@@ -4,16 +4,28 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query';
+
+import { queryKeys } from '@/lib/query-keys';
 import {
   addComment,
   deleteComment,
   getComments,
 } from './api';
 
+async function invalidateCommentQueries(
+  queryClient: QueryClient,
+  taskId: string,
+) {
+  await queryClient.invalidateQueries({
+    queryKey: queryKeys.comments.task(taskId),
+  });
+}
+
 export function useComments(taskId: string, page = 1) {
   return useQuery({
-    queryKey: ['comments', taskId, page],
+    queryKey: queryKeys.comments.list(taskId, page),
     queryFn: () => getComments(taskId, page),
     enabled: Boolean(taskId),
   });
@@ -24,11 +36,7 @@ export function useAddComment(taskId: string) {
 
   return useMutation({
     mutationFn: (body: string) => addComment(taskId, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['comments', taskId],
-      });
-    },
+    onSuccess: () => invalidateCommentQueries(queryClient, taskId),
   });
 }
 
@@ -37,10 +45,6 @@ export function useDeleteComment(taskId: string) {
 
   return useMutation({
     mutationFn: (commentId: string) => deleteComment(commentId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['comments', taskId],
-      });
-    },
+    onSuccess: () => invalidateCommentQueries(queryClient, taskId),
   });
 }

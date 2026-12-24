@@ -1,5 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
+import { queryKeys } from '@/lib/query-keys';
 import { notifyError, notifySuccess } from '@/lib/notify';
 
 import {
@@ -16,16 +22,20 @@ import type {
   UpdateProjectInput,
 } from './types';
 
-export const projectKeys = {
-  all: ['projects'] as const,
-  lists: () => [...projectKeys.all, 'list'] as const,
-  list: (params: ProjectListParams) =>
-    [...projectKeys.lists(), params] as const,
-};
+async function invalidateProjectQueries(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.projects.all,
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.dashboard,
+    }),
+  ]);
+}
 
 export function useProjects(params: ProjectListParams) {
   return useQuery({
-    queryKey: projectKeys.list(params),
+    queryKey: queryKeys.projects.list(params),
     queryFn: () => getProjects(params),
   });
 }
@@ -38,15 +48,7 @@ export function useCreateProject() {
 
     onSuccess: async () => {
       notifySuccess('Project created');
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: projectKeys.all,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['dashboard'],
-        }),
-      ]);
+      await invalidateProjectQueries(queryClient);
     },
   });
 }
@@ -65,10 +67,7 @@ export function useUpdateProject() {
 
     onSuccess: async () => {
       notifySuccess('Project updated');
-
-      await queryClient.invalidateQueries({
-        queryKey: projectKeys.all,
-      });
+      await invalidateProjectQueries(queryClient);
     },
   });
 }
@@ -81,10 +80,7 @@ export function useArchiveProject() {
 
     onSuccess: async () => {
       notifySuccess('Project archived');
-
-      await queryClient.invalidateQueries({
-        queryKey: projectKeys.all,
-      });
+      await invalidateProjectQueries(queryClient);
     },
 
     onError: (error) => {
@@ -101,10 +97,7 @@ export function useUnarchiveProject() {
 
     onSuccess: async () => {
       notifySuccess('Project unarchived');
-
-      await queryClient.invalidateQueries({
-        queryKey: projectKeys.all,
-      });
+      await invalidateProjectQueries(queryClient);
     },
 
     onError: (error) => {
