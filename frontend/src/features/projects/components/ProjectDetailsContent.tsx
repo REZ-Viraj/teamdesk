@@ -183,6 +183,7 @@ export function ProjectDetailsContent({
         ) : (
           <>
             <TaskTable
+              projectId={projectId}
               tasks={tasksQuery.data?.data ?? []}
               isLoading={tasksQuery.isLoading}
               isFetching={tasksQuery.isFetching}
