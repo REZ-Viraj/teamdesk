@@ -3,11 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+import { queryKeys } from '@/lib/query-keys';
 import { notifySuccess } from '@/lib/notify';
 import { login, logout, register, getCurrentUser } from './api';
 import type { LoginInput, RegisterInput } from './types';
-
-export const currentUserQueryKey = ['auth', 'me'] as const;
 
 function getSafeRedirectPath(redirect: string | null): string {
   if (
@@ -24,7 +23,7 @@ function getSafeRedirectPath(redirect: string | null): string {
 
 export function useCurrentUser() {
   return useQuery({
-    queryKey: currentUserQueryKey,
+    queryKey: queryKeys.auth.me,
     queryFn: getCurrentUser,
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -41,7 +40,7 @@ export function useLogin() {
 
     onSuccess: (user) => {
       queryClient.clear();
-      queryClient.setQueryData(currentUserQueryKey, user);
+      queryClient.setQueryData(queryKeys.auth.me, user);
 
       const firstName = user.fullName.trim().split(/\s+/)[0];
 
@@ -61,7 +60,7 @@ export function useRegister() {
 
     onSuccess: (user) => {
       queryClient.clear();
-      queryClient.setQueryData(currentUserQueryKey, user);
+      queryClient.setQueryData(queryKeys.auth.me, user);
 
       notifySuccess('Account created successfully');
 

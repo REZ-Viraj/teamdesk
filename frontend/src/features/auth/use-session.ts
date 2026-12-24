@@ -1,18 +1,16 @@
-
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
+import { queryKeys } from '@/lib/query-keys';
 import { ApiError } from '@/lib/api-client';
 import { notifyError } from '@/lib/notify';
 import { getCurrentUser, logout } from './session-api';
 
-export const CURRENT_USER_QUERY_KEY = ['auth', 'me'] as const;
-
 export function useCurrentUser() {
   return useQuery({
-    queryKey: CURRENT_USER_QUERY_KEY,
+    queryKey: queryKeys.auth.me,
     queryFn: getCurrentUser,
     staleTime: 60_000,
     retry: (failureCount, error) => {

@@ -1,14 +1,54 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
-import { projectKeys } from '@/features/projects/hooks';
+import { queryKeys } from '@/lib/query-keys';
+
 import {
   createTask,
   updateTask,
   deleteTask,
   type TaskMutationInput,
 } from './mutations-api';
+
+async function invalidateTaskListQueries(
+  queryClient: QueryClient,
+  projectId: string,
+) {
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.tasks.project(projectId),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.dashboard,
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.projects.all,
+    }),
+  ]);
+}
+
+async function invalidateUpdatedTaskQueries(
+  queryClient: QueryClient,
+  projectId: string,
+  taskId: string,
+) {
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.tasks.detail(taskId),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.tasks.project(projectId),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.dashboard,
+    }),
+  ]);
+}
 
 export function useCreateTask(projectId: string) {
   const queryClient = useQueryClient();
@@ -17,17 +57,7 @@ export function useCreateTask(projectId: string) {
     mutationFn: (data: TaskMutationInput) => createTask(projectId, data),
 
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['tasks', projectId],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['dashboard'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: projectKeys.all,
-        }),
-      ]);
+      await invalidateTaskListQueries(queryClient, projectId);
     },
   });
 }
@@ -45,17 +75,11 @@ export function useUpdateTask(projectId: string) {
     }) => updateTask(taskId, data),
 
     onSuccess: async (_updatedTask, variables) => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['tasks', 'detail', variables.taskId],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['tasks', projectId],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['dashboard'],
-        }),
-      ]);
+      await invalidateUpdatedTaskQueries(
+        queryClient,
+        projectId,
+        variables.taskId,
+      );
     },
   });
 }
@@ -67,17 +91,7 @@ export function useDeleteTask(projectId: string) {
     mutationFn: (taskId: string) => deleteTask(taskId),
 
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['tasks', projectId],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['dashboard'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: projectKeys.all,
-        }),
-      ]);
+      await invalidateTaskListQueries(queryClient, projectId);
     },
   });
 }
