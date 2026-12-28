@@ -1,7 +1,15 @@
+'use client';
 
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { formatDate, formatRelativeTime } from '@/lib/format';
+
+import { useCurrentUser } from '@/features/auth/use-session';
+import { useProject } from '@/features/projects/use-project';
+
+import { StatusSelect } from './StatusSelect';
+import { canChangeStatus } from '../permissions';
+import { useChangeTaskStatus } from '../use-change-task-status';
 import type { Task } from '../types';
 
 interface TaskDetailsPanelProps {
@@ -9,6 +17,17 @@ interface TaskDetailsPanelProps {
 }
 
 export function TaskDetailsPanel({ task }: TaskDetailsPanelProps) {
+  const userQuery = useCurrentUser();
+  const projectQuery = useProject(task.project.id);
+
+  const statusMutation = useChangeTaskStatus(task.project.id);
+
+  const canUpdateStatus =
+    userQuery.isSuccess &&
+    projectQuery.isSuccess &&
+    projectQuery.data.status !== 'ARCHIVED' &&
+    canChangeStatus(userQuery.data, task);
+
   return (
     <aside className="rounded-lg border bg-card p-5">
       <h2 className="mb-5 text-lg font-semibold">Details</h2>
@@ -17,7 +36,23 @@ export function TaskDetailsPanel({ task }: TaskDetailsPanelProps) {
         <div>
           <dt className="mb-2 text-muted-foreground">Status</dt>
           <dd>
-            <StatusBadge status={task.status} />
+            {canUpdateStatus ? (
+              <StatusSelect
+                status={task.status}
+                disabled={
+                  statusMutation.isPending &&
+                  statusMutation.variables?.taskId === task.id
+                }
+                onChange={(status) => {
+                  statusMutation.mutate({
+                    taskId: task.id,
+                    status,
+                  });
+                }}
+              />
+            ) : (
+              <StatusBadge status={task.status} />
+            )}
           </dd>
         </div>
 
@@ -61,4 +96,3 @@ export function TaskDetailsPanel({ task }: TaskDetailsPanelProps) {
     </aside>
   );
 }
-

@@ -10,10 +10,15 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { formatDate, formatRelativeTime } from '@/lib/format';
 
 import { TaskRowActions } from './TaskRowActions';
+import { StatusSelect } from './StatusSelect';
+import { useChangeTaskStatus } from '../use-change-task-status';
+import { canChangeStatus } from '../permissions';
+
 import type { CurrentUser } from '@/features/auth/types';
 import type { Task } from '../types';
 
 interface TaskTableProps {
+  projectId: string;
   tasks: Task[];
   isLoading: boolean;
   isFetching: boolean;
@@ -25,6 +30,7 @@ interface TaskTableProps {
 }
 
 export function TaskTable({
+  projectId,
   tasks,
   isLoading,
   isFetching,
@@ -34,6 +40,8 @@ export function TaskTable({
   onEdit,
   onDelete,
 }: TaskTableProps) {
+  const statusMutation = useChangeTaskStatus(projectId);
+
   const columns: DataTableColumn<Task>[] = [
     {
       id: 'title',
@@ -50,7 +58,29 @@ export function TaskTable({
     {
       id: 'status',
       header: 'Status',
-      cell: (task) => <StatusBadge status={task.status} />,
+      cell: (task) => {
+        const canUpdateStatus = !isArchived && canChangeStatus(user, task);
+
+        if (!canUpdateStatus) {
+          return <StatusBadge status={task.status} />;
+        }
+
+        return (
+          <StatusSelect
+            status={task.status}
+            disabled={
+              statusMutation.isPending &&
+              statusMutation.variables?.taskId === task.id
+            }
+            onChange={(status) => {
+              statusMutation.mutate({
+                taskId: task.id,
+                status,
+              });
+            }}
+          />
+        );
+      },
     },
     {
       id: 'priority',
