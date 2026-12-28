@@ -33,3 +33,16 @@ export function formatRelativeTime(value: string): string {
 
   return formatter.format(Math.round(days / 365), 'year');
 }
+export function formatDueDate(value: string | null): string {
+  if (!value) return '—';
+
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+
+  if (!year || !month || !day) return '—';
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  }).format(new Date(year, month - 1, day));
+}

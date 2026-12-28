@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -9,7 +10,6 @@ import { TaskFilters } from '@/features/tasks/components/TaskFilters';
 import { TaskTable } from '@/features/tasks/components/TaskTable';
 import { useTasks } from '@/features/tasks/hooks';
 import { useTaskUrlFilters } from '@/features/tasks/hooks/use-task-url-filters';
-
 import { useCurrentUser } from '@/features/auth/hooks';
 import {
   useCreateTask,
@@ -21,10 +21,7 @@ import { TaskFormDialog } from '@/features/tasks/components/TaskFormDialog';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Pagination } from '@/components/shared/Pagination';
-import { ErrorState } from '@/components/shared/ErrorState';
-import { EmptyState } from '@/components/shared/EmptyState';
-
-import { ApiError } from '@/lib/api-client';
+import { QueryErrorView } from '@/components/shared/QueryErrorView';
 import { notifyError, notifySuccess } from '@/lib/notify';
 
 import type { Task } from '@/features/tasks/types';
@@ -54,7 +51,7 @@ export function ProjectDetailsContent({
 
   if (projectQuery.isLoading) {
     return (
-      <div className="space-y-4 animate-pulse">
+      <div className="animate-pulse space-y-4">
         <div className="h-8 w-64 rounded bg-muted" />
         <div className="h-4 w-96 max-w-full rounded bg-muted" />
         <div className="h-48 rounded bg-muted" />
@@ -63,21 +60,11 @@ export function ProjectDetailsContent({
   }
 
   if (projectQuery.isError) {
-    if (
-      projectQuery.error instanceof ApiError &&
-      projectQuery.error.status === 404
-    ) {
-      return (
-        <EmptyState
-          title="Project not found"
-          description="This project does not exist or you do not have access to it."
-        />
-      );
-    }
-
     return (
-      <ErrorState
-        message="Unable to load this project."
+      <QueryErrorView
+        error={projectQuery.error}
+        notFoundTitle="Project not found"
+        errorMessage="Unable to load this project."
         onRetry={() => projectQuery.refetch()}
       />
     );
@@ -176,8 +163,10 @@ export function ProjectDetailsContent({
         />
 
         {tasksQuery.isError ? (
-          <ErrorState
-            message="Unable to load tasks."
+          <QueryErrorView
+            error={tasksQuery.error}
+            notFoundTitle="Tasks not found"
+            errorMessage="Unable to load tasks."
             onRetry={() => tasksQuery.refetch()}
           />
         ) : (

@@ -7,7 +7,8 @@ import type { DataTableColumn } from '@/components/shared/DataTable';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { formatDate, formatRelativeTime } from '@/lib/format';
+import { formatDueDate, formatRelativeTime } from '@/lib/format';
+import { isOverdue } from '../utils';
 
 import { TaskRowActions } from './TaskRowActions';
 import { StatusSelect } from './StatusSelect';
@@ -95,7 +96,23 @@ export function TaskTable({
     {
       id: 'dueDate',
       header: 'Due date',
-      cell: (task) => formatDate(task.dueDate),
+      cell: (task) => {
+        const overdue = isOverdue(task);
+
+        return (
+          <div className="flex flex-col gap-1">
+            <span className={overdue ? 'font-medium text-red-600' : ''}>
+              {formatDueDate(task.dueDate)}
+            </span>
+
+            {overdue && (
+              <span className="text-xs font-medium text-red-600">
+                Overdue
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: 'updatedAt',
