@@ -125,3 +125,36 @@ A successful response is:
 {
   "status": "ok"
 }
+
+## Testing
+
+### Unit tests
+
+Run all backend unit tests:
+
+    npm test -- --runInBand
+
+Run individual suites:
+
+    npm test -- --runInBand src/modules/auth/auth.service.spec.ts
+    npm test -- --runInBand src/common/guards/roles.guard.spec.ts
+
+AuthService tests cover registration, login and current-user retrieval.
+RolesGuard tests cover role-based access permissions.
+
+### End-to-end tests
+
+E2E tests use a separate PostgreSQL database named `teamdesk_test`.
+
+1. Create `.env.test` from `.env.test.example` if it does not already exist.
+2. Update its database credentials and JWT secret.
+3. Apply migrations using `npx prisma migrate deploy` after loading `.env.test`.
+4. Run:
+
+    npm run test:e2e
+
+The E2E suite tests registration, authentication, project creation, task creation, task retrieval and unauthorized access.
+
+A database safety check prevents E2E tests from running against a database other than `teamdesk_test`.
+
+Never run `prisma migrate reset` against your development or production database.
