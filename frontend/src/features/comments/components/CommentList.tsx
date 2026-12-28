@@ -9,6 +9,7 @@ interface CommentListProps {
   page: number;
   totalPages: number;
   total: number;
+  isFetching: boolean;
   onPageChange: (page: number) => void;
   canDelete: (comment: CommentDto) => boolean;
   onDelete: (comment: CommentDto) => void;
@@ -19,6 +20,7 @@ export function CommentList({
   page,
   totalPages,
   total,
+  isFetching,
   onPageChange,
   canDelete,
   onDelete,
@@ -32,7 +34,10 @@ export function CommentList({
   }
 
   return (
-    <div>
+    <div
+      aria-busy={isFetching}
+      className={isFetching ? 'opacity-50 transition-opacity' : ''}
+    >
       <div className="divide-y">
         {comments.map((comment) => (
           <CommentItem
@@ -48,6 +53,7 @@ export function CommentList({
         page={page}
         totalPages={totalPages}
         total={total}
+        isFetching={isFetching}
         onPageChange={onPageChange}
       />
     </div>

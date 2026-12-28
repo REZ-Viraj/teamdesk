@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCallback, useState } from 'react';
@@ -121,6 +122,7 @@ export function UsersPage() {
               page={pagination.page}
               totalPages={pagination.totalPages}
               total={pagination.total}
+              isFetching={usersQuery.isFetching}
               onPageChange={handlePageChange}
             />
           )}

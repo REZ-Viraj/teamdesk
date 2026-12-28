@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -37,6 +38,7 @@ export function useProjects(params: ProjectListParams) {
   return useQuery({
     queryKey: queryKeys.projects.list(params),
     queryFn: () => getProjects(params),
+    placeholderData: keepPreviousData,
   });
 }
 

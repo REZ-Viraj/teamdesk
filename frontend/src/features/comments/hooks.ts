@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -28,6 +29,7 @@ export function useComments(taskId: string, page = 1) {
     queryKey: queryKeys.comments.list(taskId, page),
     queryFn: () => getComments(taskId, page),
     enabled: Boolean(taskId),
+    placeholderData: keepPreviousData,
   });
 }
 

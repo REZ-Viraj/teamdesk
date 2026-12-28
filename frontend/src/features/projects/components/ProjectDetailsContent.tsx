@@ -203,6 +203,7 @@ export function ProjectDetailsContent({
                 page={tasksQuery.data?.meta.page ?? filters.page ?? 1}
                 totalPages={tasksQuery.data?.meta.totalPages ?? 0}
                 total={tasksQuery.data?.meta.total ?? 0}
+                isFetching={tasksQuery.isFetching}
                 onPageChange={changePage}
               />
             )}
