@@ -2,6 +2,7 @@
 
 import type { CommentDto } from '../types';
 import { formatRelativeTime } from '@/lib/format';
+import { isOptimisticComment } from '../optimistic';
 
 interface CommentItemProps {
   comment: CommentDto;
@@ -14,6 +15,8 @@ export function CommentItem({
   canDelete,
   onDelete,
 }: CommentItemProps) {
+  const isPending = isOptimisticComment(comment);
+
   const initials = comment.author.fullName
     .split(' ')
     .map((part) => part[0])
@@ -27,7 +30,12 @@ export function CommentItem({
   }).format(new Date(comment.createdAt));
 
   return (
-    <article className="flex gap-3 py-4">
+    <article
+      className={`flex gap-3 py-4 transition-opacity ${
+        isPending ? 'opacity-50' : ''
+      }`}
+      aria-busy={isPending}
+    >
       <div
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold"
         aria-label={`${comment.author.fullName} avatar`}
@@ -41,15 +49,23 @@ export function CommentItem({
             {comment.author.fullName}
           </span>
 
-          <time
-            dateTime={comment.createdAt}
-            title={exactDate}
-            className="text-xs text-muted-foreground"
-          >
-            {formatRelativeTime(comment.createdAt)}
-          </time>
+          {!isPending && (
+            <time
+              dateTime={comment.createdAt}
+              title={exactDate}
+              className="text-xs text-muted-foreground"
+            >
+              {formatRelativeTime(comment.createdAt)}
+            </time>
+          )}
 
-          {canDelete && (
+          {isPending && (
+            <span className="text-xs text-muted-foreground" role="status">
+              Sending...
+            </span>
+          )}
+
+          {canDelete && !isPending && (
             <button
               type="button"
               aria-label="Delete comment"

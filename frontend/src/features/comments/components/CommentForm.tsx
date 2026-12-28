@@ -24,6 +24,7 @@ export function CommentForm({ isPending, onSubmit }: CommentFormProps) {
     handleSubmit,
     reset,
     setError,
+    setValue,
     control,
     formState: { errors },
   } = useForm<CommentFormInput, unknown, CommentFormValues>({
@@ -35,17 +36,24 @@ export function CommentForm({ isPending, onSubmit }: CommentFormProps) {
   const trimmedBody = body.trim();
 
   const handleFormSubmit = async (values: CommentFormValues) => {
+    const submittedBody = values.body;
+
+    reset({ body: '' });
+
     try {
-      await onSubmit(values.body);
-      reset({ body: '' });
+      await onSubmit(submittedBody);
       notifySuccess('Comment added successfully.');
     } catch (error) {
+      setValue('body', submittedBody, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+
       if (error instanceof ApiError) {
         setError('root.server', {
           type: 'server',
           message: error.message,
         });
-        return;
       }
 
       notifyError(error);
@@ -70,9 +78,7 @@ export function CommentForm({ isPending, onSubmit }: CommentFormProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs text-muted-foreground">
-            {body.length}/1000
-          </p>
+          <p className="text-xs text-muted-foreground">{body.length}/1000</p>
 
           {errors.body?.message && (
             <p className="text-sm text-destructive" role="alert">

@@ -10,11 +10,7 @@ import { notifyError, notifySuccess } from '@/lib/notify';
 import { useCurrentUser } from '@/features/auth/use-session';
 import { useProject } from '@/features/projects/use-project';
 
-import {
-  useAddComment,
-  useComments,
-  useDeleteComment,
-} from '../hooks';
+import { useAddComment, useComments, useDeleteComment } from '../hooks';
 import type { CommentDto } from '../types';
 
 import { CommentForm } from './CommentForm';
@@ -25,13 +21,11 @@ interface CommentsSectionProps {
   projectId: string;
 }
 
-export function CommentsSection({
-  taskId,
-  projectId,
-}: CommentsSectionProps) {
+export function CommentsSection({ taskId, projectId }: CommentsSectionProps) {
   const [page, setPage] = useState(1);
-  const [selectedComment, setSelectedComment] =
-    useState<CommentDto | null>(null);
+  const [selectedComment, setSelectedComment] = useState<CommentDto | null>(
+    null,
+  );
 
   const commentsQuery = useComments(taskId, page);
   const addMutation = useAddComment(taskId);
@@ -47,18 +41,17 @@ export function CommentsSection({
     Boolean(
       currentUser &&
       !isArchived &&
-      (currentUser.role === 'ADMIN' ||
-        currentUser.id === comment.author.id),
+      (currentUser.role === 'ADMIN' || currentUser.id === comment.author.id),
     );
 
   const handleAddComment = async (body: string) => {
+    const currentTotal = commentsQuery.data?.meta.total ?? 0;
+    const currentTotalPages = commentsQuery.data?.meta.totalPages ?? 1;
+    const nextTotalPages = Math.max(1, Math.ceil((currentTotal + 1) / 20));
+
     await addMutation.mutateAsync(body);
 
-    const totalPages = commentsQuery.data?.meta.totalPages ?? 1;
-    const newTotal = (commentsQuery.data?.meta.total ?? 0) + 1;
-    const lastPage = Math.max(1, Math.ceil(newTotal / 20));
-
-    setPage(Math.max(totalPages, lastPage));
+    setPage(Math.max(currentTotalPages, nextTotalPages));
   };
 
   const handleDeleteComment = async () => {
@@ -69,11 +62,8 @@ export function CommentsSection({
       setSelectedComment(null);
       notifySuccess('Comment deleted');
     } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.status === 403
-      ) {
-        notifyError("You don't have permission to do that.");
+      if (error instanceof ApiError && error.status === 403) {
+        notifyError(error);
         return;
       }
 
