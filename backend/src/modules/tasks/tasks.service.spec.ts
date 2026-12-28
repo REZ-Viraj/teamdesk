@@ -19,16 +19,16 @@ describe('TasksService', () => {
 
   const prismaMock = {
     project: {
-      findFirst: jest.fn(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
     task: {
-      findFirst: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
     organizationMember: {
-      findFirst: jest.fn(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
   };
 
