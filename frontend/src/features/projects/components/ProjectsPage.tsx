@@ -268,6 +268,7 @@ export function ProjectsPage({ isAdmin }: ProjectsPageProps) {
               page={pagination.page}
               totalPages={pagination.totalPages}
               total={pagination.total}
+              isFetching={projectsQuery.isFetching}
               onPageChange={handlePageChange}
             />
           )}

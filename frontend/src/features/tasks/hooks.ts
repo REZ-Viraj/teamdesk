@@ -1,6 +1,9 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+} from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query-keys';
 import { getTasks } from './api';
@@ -14,5 +17,6 @@ export function useTasks(
     queryKey: queryKeys.tasks.list(projectId, filters),
     queryFn: () => getTasks(projectId, filters),
     enabled: Boolean(projectId),
+    placeholderData: keepPreviousData,
   });
 }

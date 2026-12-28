@@ -1,6 +1,9 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+} from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query-keys';
 import { getUsers } from './api';
@@ -10,5 +13,6 @@ export function useUsers(filters: UserFilters = {}) {
   return useQuery({
     queryKey: queryKeys.users.list(filters),
     queryFn: () => getUsers(filters),
+    placeholderData: keepPreviousData,
   });
 }

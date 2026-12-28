@@ -1,10 +1,10 @@
-
 import { Button } from '@/components/ui/button';
 
 interface PaginationProps {
   page: number;
   totalPages: number;
   total: number;
+  isFetching?: boolean;
   onPageChange: (page: number) => void;
 }
 
@@ -12,6 +12,7 @@ export function Pagination({
   page,
   totalPages,
   total,
+  isFetching = false,
   onPageChange,
 }: PaginationProps) {
   if (totalPages === 0) {
@@ -28,7 +29,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          disabled={page <= 1}
+          disabled={isFetching || page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
           Previous
@@ -41,7 +42,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          disabled={page >= totalPages}
+          disabled={isFetching || page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
           Next

@@ -2,12 +2,13 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { queryKeys } from '@/lib/query-keys';
 import { getDashboard } from './api';
 
 export function useDashboard() {
   return useQuery({
-    queryKey: ['dashboard'],
+    queryKey: queryKeys.dashboard,
     queryFn: getDashboard,
-    staleTime: 30 * 1000,
+    staleTime: 10_000,
   });
 }

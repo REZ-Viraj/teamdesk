@@ -121,6 +121,7 @@ export function CommentsSection({
           page={commentsQuery.data.meta.page}
           totalPages={commentsQuery.data.meta.totalPages}
           total={commentsQuery.data.meta.total}
+          isFetching={commentsQuery.isFetching}
           onPageChange={setPage}
           canDelete={canDelete}
           onDelete={setSelectedComment}
