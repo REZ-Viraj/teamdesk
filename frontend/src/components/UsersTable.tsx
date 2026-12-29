@@ -4,7 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { RoleBadge } from '@/components/shared/RoleBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { User } from '@/features/users/types';
+
+import { MemberRowMenu } from './MemberRowMenu';
+import type { User } from '@/features/users/types';
 
 interface UsersTableProps {
   users: User[];
@@ -12,6 +14,8 @@ interface UsersTableProps {
   isFetching: boolean;
   searchQuery: string;
   onSelectUser: (userId: string) => void;
+  isAdmin: boolean;
+  currentUserId?: string;
 }
 
 function formatDate(date: string): string {
@@ -28,6 +32,8 @@ export function UsersTable({
   isFetching,
   searchQuery,
   onSelectUser,
+  isAdmin,
+  currentUserId,
 }: UsersTableProps) {
   const columns: DataTableColumn<User>[] = [
     {
@@ -85,6 +91,17 @@ export function UsersTable({
         </span>
       ),
     },
+    ...(isAdmin
+      ? [
+          {
+            id: 'actions',
+            header: 'Actions',
+            className: 'w-[70px]',
+            cell: (user: User) =>
+              user.id !== currentUserId ? <MemberRowMenu user={user} /> : null,
+          } satisfies DataTableColumn<User>,
+        ]
+      : []),
   ];
 
   return (

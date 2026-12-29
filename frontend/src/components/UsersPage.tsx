@@ -1,17 +1,21 @@
-
 'use client';
 
 import { useCallback, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Plus } from 'lucide-react';
 
 import PageHeader from '@/components/layout/PageHeader';
 import { SearchInput } from '@/components/shared/SearchInput';
 import { Pagination } from '@/components/shared/Pagination';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { Button } from '@/components/ui/button';
 
 import { UsersTable } from './UsersTable';
 import { UserDetailsSheet } from './UserDetailsSheet';
+import { AddMemberDialog } from './AddMemberDialog';
+
 import { useUsers } from '@/features/users/use-users';
+import { useCurrentUser } from '@/features/auth/use-session';
 
 const PAGE_SIZE = 10;
 
@@ -27,6 +31,11 @@ export function UsersPage() {
   );
 
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+
+  const currentUserQuery = useCurrentUser();
+  const currentUser = currentUserQuery.data;
+  const isAdmin = currentUser?.role === 'ADMIN';
 
   const usersQuery = useUsers({
     q: search || undefined,
@@ -89,6 +98,14 @@ export function UsersPage() {
       <PageHeader
         title="Members"
         description="View your organization members and their activity."
+        actions={
+          isAdmin ? (
+            <Button onClick={() => setAddDialogOpen(true)}>
+              <Plus className="size-4" aria-hidden="true" />
+              Add member
+            </Button>
+          ) : undefined
+        }
       />
 
       <div className="w-full sm:max-w-sm">
@@ -115,6 +132,8 @@ export function UsersPage() {
             isFetching={usersQuery.isFetching}
             searchQuery={search}
             onSelectUser={setSelectedUserId}
+            isAdmin={isAdmin}
+            currentUserId={currentUser?.id}
           />
 
           {pagination && (
@@ -134,6 +153,10 @@ export function UsersPage() {
         open={selectedUserId !== null}
         onOpenChange={handleSheetOpenChange}
       />
+
+      {isAdmin && (
+        <AddMemberDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} />
+      )}
     </div>
   );
 }
