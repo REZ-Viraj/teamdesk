@@ -1,14 +1,16 @@
+
 'use client';
 
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
-import { formatDate, formatRelativeTime } from '@/lib/format';
+import { formatDate, formatDueDate, formatRelativeTime } from '@/lib/format';
 
 import { useCurrentUser } from '@/features/auth/use-session';
 import { useProject } from '@/features/projects/use-project';
 
 import { StatusSelect } from './StatusSelect';
 import { canChangeStatus } from '../permissions';
+import { isOverdue } from '../utils';
 import { useChangeTaskStatus } from '../use-change-task-status';
 import type { Task } from '../types';
 
@@ -27,6 +29,8 @@ export function TaskDetailsPanel({ task }: TaskDetailsPanelProps) {
     projectQuery.isSuccess &&
     projectQuery.data.status !== 'ARCHIVED' &&
     canChangeStatus(userQuery.data, task);
+
+  const overdue = isOverdue(task);
 
   return (
     <aside className="rounded-lg border bg-card p-5">
@@ -72,7 +76,14 @@ export function TaskDetailsPanel({ task }: TaskDetailsPanelProps) {
 
         <div>
           <dt className="mb-1 text-muted-foreground">Due date</dt>
-          <dd className="font-medium">{formatDate(task.dueDate)}</dd>
+          <dd className={overdue ? 'font-medium text-red-600' : 'font-medium'}>
+            {formatDueDate(task.dueDate)}
+          </dd>
+          {overdue && (
+            <dd className="mt-1 text-xs font-medium text-red-600">
+              Overdue
+            </dd>
+          )}
         </div>
 
         <div>

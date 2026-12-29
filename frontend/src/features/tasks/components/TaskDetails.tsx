@@ -6,10 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { ErrorState } from '@/components/shared/ErrorState';
-import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorView } from '@/components/shared/QueryErrorView';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { ApiError } from '@/lib/api-client';
 import { notifyError, notifySuccess } from '@/lib/notify';
 
 import { useProject } from '@/features/projects/use-project';
@@ -33,6 +31,7 @@ interface TaskDetailsProps {
 }
 
 export function TaskDetails({ taskId }: TaskDetailsProps) {
+
   const router = useRouter();
 
   const [editOpen, setEditOpen] = useState(false);
@@ -59,35 +58,28 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
   }
 
   if (taskQuery.isError) {
-    if (
-      taskQuery.error instanceof ApiError &&
-      taskQuery.error.status === 404
-    ) {
-      return (
-        <div className="space-y-4">
-          <EmptyState
-            title="Task not found"
-            description="This task does not exist or you do not have access to it."
-          />
-          <Link
-            href="/projects"
-            className="text-sm text-primary hover:underline"
-          >
-            Back to projects
-          </Link>
-        </div>
-      );
-    }
-
     return (
-      <ErrorState
-        message="Unable to load task."
+      <QueryErrorView
+        error={taskQuery.error}
+        notFoundTitle="Task not found"
+        errorMessage="Unable to load task."
         onRetry={() => taskQuery.refetch()}
       />
     );
   }
 
   if (!task) return null;
+
+  if (projectQuery.isError) {
+    return (
+      <QueryErrorView
+        error={projectQuery.error}
+        notFoundTitle="Project not found"
+        errorMessage="Unable to load project details."
+        onRetry={() => projectQuery.refetch()}
+      />
+    );
+  }
 
   const isArchived = projectQuery.data?.status === 'ARCHIVED';
 
