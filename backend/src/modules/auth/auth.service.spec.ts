@@ -1,4 +1,3 @@
-
 import { jest } from '@jest/globals';
 import {
   ConflictException,
@@ -45,7 +44,7 @@ describe('AuthService', () => {
     email: user.email,
     fullName: user.fullName,
     organizationId,
-    role: 'ADMIN',
+    role: Role.ADMIN,
   };
 
   let prisma: {
@@ -240,9 +239,9 @@ describe('AuthService', () => {
     it('should reject a user without membership', async () => {
       prisma.organizationMember.findUnique.mockResolvedValue(null);
 
-      await expect(
-        service.getCurrentUser(currentUser),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(service.getCurrentUser(currentUser)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
   });
 });
