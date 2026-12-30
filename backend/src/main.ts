@@ -37,7 +37,7 @@ async function bootstrap(): Promise<void> {
   app.use(cookieParser());
 
   // DEV ONLY - removed in issue #21
-  const cookieName = configService.get<string>('COOKIE_NAME', 'teamdesk_token');
+  const cookieName = configService.getOrThrow<string>('COOKIE_NAME');
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('TeamDesk API')
