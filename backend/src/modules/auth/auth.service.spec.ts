@@ -47,18 +47,25 @@ describe('AuthService', () => {
     role: Role.ADMIN,
   };
 
+  type AsyncMock<T> = jest.Mock<(...args: never[]) => Promise<T>>;
+
   let prisma: {
-    $transaction: jest.Mock;
+    $transaction: jest.Mock<(...args: never[]) => Promise<unknown>>;
     user: {
-      findUnique: jest.Mock;
+      findUnique: AsyncMock<
+        | (typeof user & {
+            memberships: (typeof membership)[];
+          })
+        | null
+      >;
     };
     organizationMember: {
-      findUnique: jest.Mock;
+      findUnique: AsyncMock<typeof membership | null>;
     };
   };
 
   let jwtService: {
-    signAsync: jest.Mock;
+    signAsync: AsyncMock<string>;
   };
 
   beforeEach(async () => {
@@ -66,17 +73,27 @@ describe('AuthService', () => {
     user.passwordHash = await bcrypt.hash('Password123', 4);
 
     prisma = {
-      $transaction: jest.fn(),
+      $transaction: jest.fn<(...args: never[]) => Promise<unknown>>(),
       user: {
-        findUnique: jest.fn(),
+        findUnique: jest.fn<
+          (...args: never[]) => Promise<
+            | (typeof user & {
+                memberships: (typeof membership)[];
+              })
+            | null
+          >
+        >(),
       },
       organizationMember: {
-        findUnique: jest.fn(),
+        findUnique:
+          jest.fn<(...args: never[]) => Promise<typeof membership | null>>(),
       },
     };
 
     jwtService = {
-      signAsync: jest.fn().mockResolvedValue('test-jwt-token'),
+      signAsync: jest
+        .fn<(...args: never[]) => Promise<string>>()
+        .mockImplementation(async () => 'test-jwt-token'),
     };
 
     service = new AuthService(
@@ -87,9 +104,13 @@ describe('AuthService', () => {
 
   describe('register', () => {
     it('should create a user, organization and ADMIN membership', async () => {
-      const userCreate = jest.fn().mockResolvedValue(user);
-      const organizationCreate = jest.fn().mockResolvedValue(organization);
-      const membershipCreate = jest.fn().mockResolvedValue(membership);
+      const userCreate = jest.fn().mockImplementation(async () => user);
+      const organizationCreate = jest
+        .fn()
+        .mockImplementation(async () => organization);
+      const membershipCreate = jest
+        .fn()
+        .mockImplementation(async () => membership);
 
       const transactionClient = {
         user: { create: userCreate },
@@ -97,10 +118,13 @@ describe('AuthService', () => {
         organizationMember: { create: membershipCreate },
       };
 
-      prisma.$transaction.mockImplementation(
-        async (callback: (tx: typeof transactionClient) => Promise<unknown>) =>
-          callback(transactionClient),
-      );
+      prisma.$transaction.mockImplementation(async (...args) => {
+        const callback = args[0] as (
+          tx: typeof transactionClient,
+        ) => Promise<unknown>;
+
+        return callback(transactionClient);
+      });
 
       const result = await service.register({
         fullName: ' Test User ',
@@ -127,12 +151,12 @@ describe('AuthService', () => {
     });
 
     it('should reject duplicate email addresses', async () => {
-      prisma.$transaction.mockRejectedValue(
-        new PrismaClientKnownRequestError('Unique constraint failed', {
+      prisma.$transaction.mockImplementation(async () => {
+        throw new PrismaClientKnownRequestError('Unique constraint failed', {
           code: 'P2002',
           clientVersion: 'test',
-        }),
-      );
+        });
+      });
 
       await expect(
         service.register({
@@ -147,10 +171,10 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should login with valid credentials', async () => {
-      prisma.user.findUnique.mockResolvedValue({
+      prisma.user.findUnique.mockImplementation(async () => ({
         ...user,
         memberships: [membership],
-      });
+      }));
 
       const result = await service.login({
         email: ' USER@TEAMDESK.TEST ',
@@ -167,7 +191,7 @@ describe('AuthService', () => {
     });
 
     it('should reject an unknown email', async () => {
-      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.findUnique.mockImplementation(async () => null);
 
       await expect(
         service.login({
@@ -178,10 +202,10 @@ describe('AuthService', () => {
     });
 
     it('should reject an incorrect password', async () => {
-      prisma.user.findUnique.mockResolvedValue({
+      prisma.user.findUnique.mockImplementation(async () => ({
         ...user,
         memberships: [membership],
-      });
+      }));
 
       await expect(
         service.login({
@@ -192,11 +216,11 @@ describe('AuthService', () => {
     });
 
     it('should reject a deactivated account', async () => {
-      prisma.user.findUnique.mockResolvedValue({
+      prisma.user.findUnique.mockImplementation(async () => ({
         ...user,
         isActive: false,
         memberships: [membership],
-      });
+      }));
 
       await expect(
         service.login({
@@ -207,10 +231,10 @@ describe('AuthService', () => {
     });
 
     it('should reject a user without organization membership', async () => {
-      prisma.user.findUnique.mockResolvedValue({
+      prisma.user.findUnique.mockImplementation(async () => ({
         ...user,
         memberships: [],
-      });
+      }));
 
       await expect(
         service.login({
@@ -223,7 +247,9 @@ describe('AuthService', () => {
 
   describe('getCurrentUser', () => {
     it('should return the current user and organization membership', async () => {
-      prisma.organizationMember.findUnique.mockResolvedValue(membership);
+      prisma.organizationMember.findUnique.mockImplementation(
+        async () => membership,
+      );
 
       const result = await service.getCurrentUser(currentUser);
 
@@ -237,7 +263,7 @@ describe('AuthService', () => {
     });
 
     it('should reject a user without membership', async () => {
-      prisma.organizationMember.findUnique.mockResolvedValue(null);
+      prisma.organizationMember.findUnique.mockImplementation(async () => null);
 
       await expect(service.getCurrentUser(currentUser)).rejects.toThrow(
         UnauthorizedException,
