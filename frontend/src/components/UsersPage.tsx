@@ -15,7 +15,7 @@ import { UserDetailsSheet } from './UserDetailsSheet';
 import { AddMemberDialog } from './AddMemberDialog';
 
 import { useUsers } from '@/features/users/use-users';
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 
 const PAGE_SIZE = 10;
 

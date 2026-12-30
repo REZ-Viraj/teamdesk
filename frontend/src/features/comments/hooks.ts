@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query-keys';
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 
 import { addComment, deleteComment, getComments } from './api';
 import { appendOptimisticComment, createOptimisticComment } from './optimistic';

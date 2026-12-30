@@ -11,7 +11,7 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { notifyError, notifySuccess } from '@/lib/notify';
 
 import { useProject } from '@/features/projects/use-project';
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 import { useTask } from '@/features/tasks/use-task';
 import {
   canEditTask,
@@ -69,6 +69,18 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
   }
 
   if (!task) return null;
+  if (projectQuery.isLoading) {
+    return (
+      <div
+        role="status"
+        aria-label="Loading project details"
+        className="animate-pulse space-y-4"
+      >
+        <div className="h-8 w-64 rounded bg-muted" />
+        <div className="h-32 rounded bg-muted" />
+      </div>
+    );
+  }
 
   if (projectQuery.isError) {
     return (
@@ -126,7 +138,7 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
         href={`/projects/${task.project.id}`}
         className="text-sm text-primary hover:underline"
       >
-        ← {task.project.name}
+        â† {task.project.name}
       </Link>
 
       {isArchived && (

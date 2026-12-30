@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -7,10 +8,11 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { ApiError } from '@/lib/api-client';
 import { notifyError, notifySuccess } from '@/lib/notify';
 
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 import { useProject } from '@/features/projects/use-project';
 
 import { useAddComment, useComments, useDeleteComment } from '../hooks';
+import { canDeleteComment } from '../permissions';
 import type { CommentDto } from '../types';
 
 import { CommentForm } from './CommentForm';
@@ -21,7 +23,10 @@ interface CommentsSectionProps {
   projectId: string;
 }
 
-export function CommentsSection({ taskId, projectId }: CommentsSectionProps) {
+export function CommentsSection({
+  taskId,
+  projectId,
+}: CommentsSectionProps) {
   const [page, setPage] = useState(1);
   const [selectedComment, setSelectedComment] = useState<CommentDto | null>(
     null,
@@ -36,13 +41,6 @@ export function CommentsSection({ taskId, projectId }: CommentsSectionProps) {
 
   const isArchived = projectQuery.data?.status === 'ARCHIVED';
   const currentUser = userQuery.data;
-
-  const canDelete = (comment: CommentDto) =>
-    Boolean(
-      currentUser &&
-      !isArchived &&
-      (currentUser.role === 'ADMIN' || currentUser.id === comment.author.id),
-    );
 
   const handleAddComment = async (body: string) => {
     const currentTotal = commentsQuery.data?.meta.total ?? 0;
@@ -91,7 +89,11 @@ export function CommentsSection({ taskId, projectId }: CommentsSectionProps) {
       )}
 
       {commentsQuery.isLoading && (
-        <div className="animate-pulse space-y-3" aria-label="Loading comments">
+        <div
+          role="status"
+          aria-label="Loading comments"
+          className="animate-pulse space-y-3"
+        >
           <div className="h-12 rounded bg-muted" />
           <div className="h-12 rounded bg-muted" />
           <div className="h-12 rounded bg-muted" />
@@ -113,7 +115,9 @@ export function CommentsSection({ taskId, projectId }: CommentsSectionProps) {
           total={commentsQuery.data.meta.total}
           isFetching={commentsQuery.isFetching}
           onPageChange={setPage}
-          canDelete={canDelete}
+          canDelete={(comment) =>
+            canDeleteComment(currentUser, comment, isArchived)
+          }
           onDelete={setSelectedComment}
         />
       )}

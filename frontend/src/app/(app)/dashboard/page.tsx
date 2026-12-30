@@ -16,7 +16,11 @@ import { RecentTasks } from '@/features/dashboard/components/RecentTasks';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-label="Loading dashboard">
+    <div
+      role="status"
+      aria-label="Loading dashboard"
+      className="space-y-6"
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <Card key={index}>
