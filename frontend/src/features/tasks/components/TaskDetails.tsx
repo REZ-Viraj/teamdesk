@@ -1,9 +1,10 @@
-
+﻿
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { QueryErrorView } from '@/components/shared/QueryErrorView';
@@ -31,7 +32,6 @@ interface TaskDetailsProps {
 }
 
 export function TaskDetails({ taskId }: TaskDetailsProps) {
-
   const router = useRouter();
 
   const [editOpen, setEditOpen] = useState(false);
@@ -69,6 +69,7 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
   }
 
   if (!task) return null;
+
   if (projectQuery.isLoading) {
     return (
       <div
@@ -101,9 +102,9 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
     (canEditTask(userQuery.data, task) ||
       canDeleteTask(userQuery.data, task));
 
-  const handleUpdate = async (values: Parameters<
-    Parameters<typeof TaskFormDialog>[0]['onSubmit']
-  >[0]) => {
+  const handleUpdate = async (
+    values: Parameters<Parameters<typeof TaskFormDialog>[0]['onSubmit']>[0],
+  ) => {
     try {
       await updateMutation.mutateAsync({
         taskId: task.id,
@@ -136,9 +137,10 @@ export function TaskDetails({ taskId }: TaskDetailsProps) {
     <div className="space-y-6">
       <Link
         href={`/projects/${task.project.id}`}
-        className="text-sm text-primary hover:underline"
+        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
       >
-        â† {task.project.name}
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {task.project.name}
       </Link>
 
       {isArchived && (
