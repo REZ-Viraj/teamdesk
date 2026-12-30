@@ -1,9 +1,10 @@
+
 export function formatDate(value: string | null): string {
   if (!value) return '—';
 
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
+  return new Intl.DateTimeFormat('en-IN', {
     day: '2-digit',
+    month: 'short',
     year: 'numeric',
   }).format(new Date(value));
 }
@@ -33,6 +34,7 @@ export function formatRelativeTime(value: string): string {
 
   return formatter.format(Math.round(days / 365), 'year');
 }
+
 export function formatDueDate(value: string | null): string {
   if (!value) return '—';
 

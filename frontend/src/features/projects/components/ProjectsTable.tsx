@@ -1,5 +1,5 @@
 'use client';
-
+import { formatDate } from '@/lib/format';
 import Link from 'next/link';
 import { MoreHorizontal, Pencil, Archive, ArchiveRestore } from 'lucide-react';
 
@@ -24,14 +24,6 @@ interface ProjectsTableProps {
   onEdit: (project: ProjectDto) => void;
   onArchive: (project: ProjectDto) => void;
   onUnarchive: (project: ProjectDto) => void;
-}
-
-function formatCreatedDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 export function ProjectsTable({
@@ -86,7 +78,7 @@ export function ProjectsTable({
       header: 'Created',
       cell: (project) => (
         <span className="whitespace-nowrap text-sm text-muted-foreground">
-          {formatCreatedDate(project.createdAt)}
+          {formatDate(project.createdAt)}
         </span>
       ),
     },

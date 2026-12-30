@@ -1,5 +1,5 @@
 'use client';
-
+import { formatDate } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { RoleBadge } from '@/components/shared/RoleBadge';
@@ -16,14 +16,6 @@ interface UsersTableProps {
   onSelectUser: (userId: string) => void;
   isAdmin: boolean;
   currentUserId?: string;
-}
-
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 export function UsersTable({

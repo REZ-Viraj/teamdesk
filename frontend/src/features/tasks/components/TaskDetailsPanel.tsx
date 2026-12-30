@@ -5,7 +5,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { formatDate, formatDueDate, formatRelativeTime } from '@/lib/format';
 
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 import { useProject } from '@/features/projects/use-project';
 
 import { StatusSelect } from './StatusSelect';

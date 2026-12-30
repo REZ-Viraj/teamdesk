@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { RoleBadge } from '@/components/shared/RoleBadge';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { useUser } from '@/features/users/use-user';
+import { formatDate } from '@/lib/format';
 
 interface UserDetailsSheetProps {
   userId: string | null;
@@ -19,13 +20,6 @@ interface UserDetailsSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-}
 
 export function UserDetailsSheet({
   userId,

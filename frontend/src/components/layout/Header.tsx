@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { RoleBadge } from '@/components/shared/RoleBadge';
-import { useCurrentUser, useLogout } from '@/features/auth/use-session';
+import { useCurrentUser, useLogout } from '@/features/auth/hooks';
 
 interface HeaderProps {
   onMenuClick: () => void;

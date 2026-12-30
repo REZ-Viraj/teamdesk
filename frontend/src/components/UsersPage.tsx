@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 
@@ -15,14 +16,24 @@ import { UserDetailsSheet } from './UserDetailsSheet';
 import { AddMemberDialog } from './AddMemberDialog';
 
 import { useUsers } from '@/features/users/use-users';
-import { useCurrentUser } from '@/features/auth/use-session';
+import { useCurrentUser } from '@/features/auth/hooks';
 
 const PAGE_SIZE = 10;
+
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function UsersPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const hasMounted = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
   const search = searchParams.get('q') ?? '';
   const page = Math.max(
@@ -99,7 +110,7 @@ export function UsersPage() {
         title="Members"
         description="View your organization members and their activity."
         actions={
-          isAdmin ? (
+          hasMounted && isAdmin ? (
             <Button onClick={() => setAddDialogOpen(true)}>
               <Plus className="size-4" aria-hidden="true" />
               Add member
@@ -154,8 +165,11 @@ export function UsersPage() {
         onOpenChange={handleSheetOpenChange}
       />
 
-      {isAdmin && (
-        <AddMemberDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} />
+      {hasMounted && isAdmin && (
+        <AddMemberDialog
+          open={addDialogOpen}
+          onOpenChange={setAddDialogOpen}
+        />
       )}
     </div>
   );
