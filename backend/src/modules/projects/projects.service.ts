@@ -27,9 +27,7 @@ export class ProjectsService {
   async listProjects(authUser: AuthUser, query: ListProjectsQueryDto) {
     const where: Prisma.ProjectWhereInput = {
       organizationId: authUser.organizationId,
-      ...(query.status === 'ALL'
-        ? {}
-        : { status: query.status as ProjectStatus }),
+      ...(query.status === 'ALL' ? {} : { status: query.status }),
       ...(query.q
         ? {
             name: {

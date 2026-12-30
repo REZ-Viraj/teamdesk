@@ -30,7 +30,7 @@ export class RolesGuard implements CanActivate {
 
     const user = request.user;
 
-    if (!user || !roles.includes(user.role as Role)) {
+    if (!user || !roles.includes(user.role)) {
       throw new ForbiddenException(
         'Only administrators can perform this action',
       );
